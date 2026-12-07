@@ -1,0 +1,87 @@
+# Does Paperboy itself run on Linux?
+#
+# The schedule workflow stubs the fetch, because it tests the scheduler. This
+# one runs the real thing end to end: the documented installer, a live fetch
+# against PubMed and bioRxiv, the ranking, and the server.
+#
+# Manual only, on purpose. It calls PubMed and bioRxiv for real, so running it
+# per push would put repeated load on someone else's API and turn an upstream
+# hiccup into a red build. Run it with:
+#
+#   gh workflow run ci --ref <branch>
+name: ci
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: end to end on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # install.sh prefers uv and falls back to python3.12 -m venv. Install uv
+      # so the path most people take is the path under test.
+      - name: Install uv
+        run: python3 -m pip install --quiet uv
+
+      # Creates .venv, installs the package, runs pytest, then doctor.
+      - name: scripts/install.sh
+        run: scripts/install.sh
+
+      - name: A real fetch
+        run: |
+          bin/paperboy fetch --backfill 1
+          bin/paperboy stats
+          bin/paperboy top day
+          bin/paperboy top week --json > /tmp/top.json
+          python3 -c "import json,sys; d=json.load(open('/tmp/top.json')); print(type(d).__name__, len(d))"
+
+      - name: The log file the systemd unit relies on
+        run: |
+          bin/paperboy fetch --backfill 1 --log-file
+          test -s data/logs/paperboy.log
+          tail -3 data/logs/paperboy.log
+
+      - name: Search and prune
+        run: |
+          bin/paperboy search cohesin --limit 3 || true
+          bin/paperboy prune
+
+      - name: The server answers
+        run: |
+          nohup bin/paperboy serve --port 8713 > /tmp/serve.log 2>&1 &
+          for _ in $(seq 1 45); do
+              if curl -fsS http://127.0.0.1:8713/api/health >/dev/null 2>&1; then break; fi
+              sleep 1
+          done
+          curl -fsS http://127.0.0.1:8713/api/health
+          curl -fsS http://127.0.0.1:8713/api/stats | head -c 400; echo
+          curl -fsS "http://127.0.0.1:8713/api/digest?window=day" | head -c 200; echo
+          curl -fsS http://127.0.0.1:8713/ > /tmp/ui.html
+          grep -qi "<html" /tmp/ui.html
+          echo "UI served"
+          bin/paperboy status
+          bin/paperboy stop
+
+      - name: Server log, whatever happened
+        if: always()
+        run: cat /tmp/serve.log || true
+
+  macos:
+    name: tests on macOS
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install --quiet uv
+      - run: scripts/install.sh

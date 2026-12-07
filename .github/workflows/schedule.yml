@@ -1,0 +1,202 @@
+# Tests scripts/install_schedule.sh on both schedulers it supports.
+#
+# The fetch itself is stubbed. These jobs check the scheduler wiring --- that
+# systemd and launchd accept the generated units, that the timer is enabled,
+# and that an uninstall leaves nothing behind. They do not touch PubMed.
+name: schedule
+
+# push is limited to main. Without that, a commit on a PR branch matches both
+# push and pull_request and runs the whole workflow twice, which also doubles
+# the failure mail.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/install_schedule.sh'
+      - 'scripts/*.template'
+      - '.github/workflows/schedule.yml'
+  pull_request:
+    paths:
+      - 'scripts/install_schedule.sh'
+      - 'scripts/*.template'
+      - '.github/workflows/schedule.yml'
+  workflow_dispatch:
+
+# A new push supersedes a run still going for the same branch.
+concurrency:
+  group: schedule-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: systemd user timer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Hosted runners give the runner user no login session, so
+      # `systemctl --user` fails with "Failed to connect to bus". Lingering
+      # starts a user manager we can talk to.
+      - name: Start a systemd user session
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          for _ in $(seq 1 30); do
+              if XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user show-environment >/dev/null 2>&1; then
+                  echo "user manager is up"; exit 0
+              fi
+              sleep 1
+          done
+          echo "no systemd user session after 30s" >&2
+          exit 1
+
+      - name: Stub the fetch
+        run: |
+          mkdir -p data/logs
+          cat > bin/paperboy <<'STUB'
+          #!/bin/sh
+          echo "invoked: $*" >> "$(dirname "$0")/../data/logs/stub-ran.txt"
+          STUB
+          chmod +x bin/paperboy
+
+      - name: Install the schedule
+        run: scripts/install_schedule.sh 6 30
+
+      - name: Units are what we meant to write
+        run: |
+          UNITS="$HOME/.config/systemd/user"
+          cat "$UNITS/paperboy-fetch.service" "$UNITS/paperboy-fetch.timer"
+          grep -qx "OnCalendar=\*-\*-\* 06:30:00" "$UNITS/paperboy-fetch.timer"
+          grep -qx "Persistent=true" "$UNITS/paperboy-fetch.timer"
+          grep -qxF "ExecStart=$PWD/bin/paperboy fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
+          grep -qxF "WorkingDirectory=$PWD" "$UNITS/paperboy-fetch.service"
+
+      # Catches typos and directives this systemd build rejects. Loading a unit
+      # only warns; verify turns that into a failure.
+      - name: systemd accepts both units
+        run: |
+          UNITS="$HOME/.config/systemd/user"
+          systemd-analyze --user verify "$UNITS/paperboy-fetch.service"
+          systemd-analyze --user verify "$UNITS/paperboy-fetch.timer"
+          systemd-analyze calendar '*-*-* 06:30:00'
+
+      # A fetch takes about two minutes. If anything ever caps the start
+      # timeout at the 90s default, the daily fetch would be killed mid-run.
+      - name: The start timeout cannot cut a fetch short
+        run: |
+          systemctl --user show -p TimeoutStartUSec --value paperboy-fetch.service
+          test "$(systemctl --user show -p TimeoutStartUSec --value paperboy-fetch.service)" = "30min"
+
+      - name: Timer is enabled and scheduled
+        run: |
+          test "$(systemctl --user is-enabled paperboy-fetch.timer)" = enabled
+          systemctl --user list-timers paperboy-fetch.timer --all
+          systemctl --user list-timers paperboy-fetch.timer --all | grep -q paperboy-fetch.timer
+
+      - name: The service runs and exits 0
+        run: |
+          systemctl --user start paperboy-fetch.service
+          systemctl --user show -p ExecMainStatus --value paperboy-fetch.service
+          test "$(systemctl --user show -p ExecMainStatus --value paperboy-fetch.service)" = 0
+          if systemctl --user is-failed paperboy-fetch.service >/dev/null; then
+              journalctl --user -u paperboy-fetch.service --no-pager; exit 1
+          fi
+          # The unit really invoked bin/paperboy with the arguments we expect.
+          grep -qx "invoked: fetch --backfill 3 --log-file" data/logs/stub-ran.txt
+
+      - name: Reinstalling replaces rather than stacks
+        run: |
+          scripts/install_schedule.sh 7 00
+          test "$(systemctl --user list-timers paperboy-fetch.timer --all --no-legend | wc -l)" -eq 1
+          test "$(systemctl --user is-enabled paperboy-fetch.timer)" = enabled
+          grep -qx "OnCalendar=\*-\*-\* 07:00:00" "$HOME/.config/systemd/user/paperboy-fetch.timer"
+
+      - name: A leading zero is not read as octal
+        run: |
+          scripts/install_schedule.sh 08 05
+          grep -qx "OnCalendar=\*-\*-\* 08:05:00" "$HOME/.config/systemd/user/paperboy-fetch.timer"
+
+      - name: Remove leaves nothing behind
+        run: |
+          scripts/install_schedule.sh --remove
+          UNITS="$HOME/.config/systemd/user"
+          test ! -e "$UNITS/paperboy-fetch.timer"
+          test ! -e "$UNITS/paperboy-fetch.service"
+          if systemctl --user is-enabled paperboy-fetch.timer 2>/dev/null; then
+              echo "the timer is still enabled after --remove" >&2; exit 1
+          fi
+          # Removing a schedule that is not installed is not an error.
+          scripts/install_schedule.sh --remove | grep -q "No schedule was installed"
+          # A half-installed state is still cleaned up, not reported as absent.
+          mkdir -p "$UNITS" && touch "$UNITS/paperboy-fetch.service"
+          scripts/install_schedule.sh --remove | grep -q "Removed the daily schedule"
+          test ! -e "$UNITS/paperboy-fetch.service"
+
+      # `! cmd` is exempt from set -e, so a negative assertion written that way
+      # can never fail the step. Each one needs an explicit branch.
+      - name: Bad arguments are rejected
+        run: |
+          refute() {
+              if "$@"; then echo "expected a failure from: $*" >&2; exit 1; fi
+          }
+          refute scripts/install_schedule.sh 25 00
+          refute scripts/install_schedule.sh 6 99
+          refute scripts/install_schedule.sh noon
+          refute scripts/install_schedule.sh -1 00
+
+  guards:
+    name: unsupported systems install nothing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The bug this guards: the old script wrote a launchd plist before
+      # reaching launchctl, so a Linux run failed and left a stray file.
+      - name: An unknown OS exits early and writes no files
+        run: |
+          mkdir -p /tmp/fake/bin /tmp/fake/home
+          printf '#!/bin/sh\necho FreeBSD\n' > /tmp/fake/bin/uname
+          chmod +x /tmp/fake/bin/uname
+          if PATH=/tmp/fake/bin:$PATH HOME=/tmp/fake/home scripts/install_schedule.sh 10 00; then
+              echo "an unknown OS should have failed" >&2; exit 1
+          fi
+          PATH=/tmp/fake/bin:$PATH HOME=/tmp/fake/home scripts/install_schedule.sh 10 00 2>&1 | grep -q 'Nothing was installed'
+          test -z "$(find /tmp/fake/home -mindepth 1)"
+
+      - name: Linux without systemd exits early and writes no files
+        run: |
+          # A PATH holding only what the early exit needs, and no systemctl.
+          # bash goes by absolute path, since it is not on that PATH either.
+          mkdir -p /tmp/nosd/bin /tmp/nosd/home
+          ln -s /usr/bin/uname /usr/bin/cat /usr/bin/dirname /tmp/nosd/bin/
+          run() { env -i PATH=/tmp/nosd/bin HOME=/tmp/nosd/home /bin/bash scripts/install_schedule.sh 10 00; }
+          if run; then echo "a systemd-less Linux should have failed" >&2; exit 1; fi
+          run 2>&1 | grep -q 'needs systemd'
+          test -z "$(find /tmp/nosd/home -mindepth 1)"
+
+  # Manual only. A hosted macOS runner can sit queued past the limit and get
+  # cancelled, which marks the whole run failed and mails about it, with no
+  # step having run. The launchd path is also what a Mac dev exercises daily.
+  macos:
+    name: launchd plist
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # launchctl bootstrap needs a GUI session the runner may not have, so
+      # this checks the rendered plist rather than registering the job.
+      - name: Render the plist with launchctl stubbed
+        run: |
+          mkdir -p /tmp/stub/bin /tmp/stub/home data/logs
+          printf '#!/bin/sh\necho "[launchctl $*]"\n' > /tmp/stub/bin/launchctl
+          chmod +x /tmp/stub/bin/launchctl
+          PATH=/tmp/stub/bin:$PATH HOME=/tmp/stub/home scripts/install_schedule.sh 8 05
+          PLIST=/tmp/stub/home/Library/LaunchAgents/com.paperboy.daily.plist
+          cat "$PLIST"
+          plutil -lint "$PLIST"
+          # launchd wants plain integers here, so these must not be zero-padded.
+          test "$(plutil -extract StartCalendarInterval.Hour raw "$PLIST")" = 8
+          test "$(plutil -extract StartCalendarInterval.Minute raw "$PLIST")" = 5
+          test "$(plutil -extract WorkingDirectory raw "$PLIST")" = "$PWD"
+

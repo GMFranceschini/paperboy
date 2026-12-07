@@ -32,8 +32,8 @@ Four steps. Everything else in this file is detail you can come back for.
 
 ### 1. Install
 
-Needs **Python 3.12** and, for the app and the daily schedule, **macOS**. About
-150 MB of disk.
+Needs **Python 3.12**, on **macOS** or **Linux**. `Paperboy.app` is Mac-only.
+About 150 MB of disk.
 
 ```bash
 git clone https://github.com/GMFranceschini/paperboy.git
@@ -41,9 +41,9 @@ cd paperboy
 scripts/install.sh
 ```
 
-> Keep the folder out of `~/Desktop`, `~/Documents` and `~/Downloads`. macOS
-> blocks background jobs from reading those, and the daily fetch then fails.
-> `~/Paperboy` is a good home.
+> On macOS, keep the folder out of `~/Desktop`, `~/Documents` and `~/Downloads`.
+> macOS blocks background jobs from reading those, and the daily fetch then
+> fails. `~/Paperboy` is a good home.
 
 ### 2. Fill the database
 
@@ -73,7 +73,7 @@ Full guidance: [Setting your topics](#setting-your-topics).
 
 ```bash
 scripts/install_schedule.sh       # fetch every day at 07:00
-scripts/build_app.sh --desktop    # a double-clickable Paperboy.app
+scripts/build_app.sh --desktop    # a double-clickable Paperboy.app (macOS)
 ```
 
 Then **double-click `Paperboy.app`** whenever you want to read: it starts the
@@ -102,7 +102,7 @@ bin/paperboy doctor                   # health check
 - [Install](#install) — requirements, the installer, doing it by hand
 - [Coming from Loki](#coming-from-loki) — move your topics across, start fresh
 - [The app](#the-app) — `Paperboy.app`, rebuilding it, why it exits straight away
-- [Daily use](#daily-use) — every command, and the `launchd` schedule
+- [Daily use](#daily-use) — every command, and the daily schedule
 - [Setting your topics](#setting-your-topics) — how to write prose that matches
 - [How ranking works](#how-ranking-works) — relevance, tags, impact, windows
 - [Saving and searching](#saving-and-searching) — the star and the search box
@@ -123,7 +123,8 @@ bin/paperboy doctor                   # health check
 | | |
 |---|---|
 | **Python 3.12** | Pinned in `.python-version`. 3.13 is not supported yet: `pyproject.toml` caps it. |
-| **macOS** | For `Paperboy.app` and the daily `launchd` schedule. The Python side itself is portable, so `bin/paperboy fetch` and `bin/paperboy serve` work on Linux too; only the two shell scripts are Mac-only. |
+| **macOS or Linux** | `scripts/install_schedule.sh` installs the daily fetch as a `launchd` agent on macOS and as a systemd user timer on Linux. On any other system it exits with a message and installs nothing. |
+| **macOS, for the app** | `Paperboy.app` and `scripts/build_app.sh` are Mac-only. Everything else, including the command line and the web UI, is portable. |
 | **~150 MB disk** | 30 MB embedding model, plus the SQLite database. Pruning holds it near 50 MB; see [Keeping the database small](#keeping-the-database-small). |
 | **Network** | Only to reach PubMed and bioRxiv. Everything else is local. |
 
@@ -175,14 +176,15 @@ Finally, if you want it to keep itself current:
 
 ```bash
 scripts/install_schedule.sh     # daily at 07:00
-scripts/build_app.sh --desktop  # the double-clickable launcher
+scripts/build_app.sh --desktop  # the double-clickable launcher (macOS)
 ```
 
 ### Where to put the folder
 
-Keep it out of `~/Desktop`, `~/Documents` and `~/Downloads`. macOS privacy
-protection blocks background jobs from reading those, and the daily fetch then
-fails with `Operation not permitted`. `~/Paperboy` is a good home.
+On macOS, keep it out of `~/Desktop`, `~/Documents` and `~/Downloads`. macOS
+privacy protection blocks background jobs from reading those, and the daily
+fetch then fails with `Operation not permitted`. `~/Paperboy` is a good home.
+Linux has no equivalent restriction.
 
 ---
 
@@ -312,24 +314,110 @@ bin/paperboy doctor                 # health check
 
 ### The daily schedule
 
-A `launchd` job runs `bin/paperboy fetch` every day at 07:00.
-
 ```bash
-launchctl list | grep com.paperboy.daily        # is it registered
-launchctl kickstart -p gui/$(id -u)/com.paperboy.daily   # run it right now
-tail -f data/logs/launchd.err.log               # watch it work
+scripts/install_schedule.sh                     # fetch every day at 07:00
 scripts/install_schedule.sh 6 30                # move it to 06:30
 scripts/install_schedule.sh --remove            # turn it off
 ```
 
-If the Mac is asleep at 07:00, launchd runs the job when it wakes. Each run
-covers the last 3 days, because PubMed keeps indexing papers for a while after
-they appear. Re-seen papers are updated, never duplicated.
+One script, two schedulers. It reads `uname` and installs a `launchd` agent on
+macOS, or a systemd user timer on Linux. On any other system it prints the
+command to schedule yourself and installs nothing.
+
+Each run covers the last 3 days, because PubMed keeps indexing papers for a
+while after they appear. Re-seen papers are updated, never duplicated. A run
+takes about two minutes.
+
+#### macOS
+
+The job is a `launchd` agent at `~/Library/LaunchAgents/com.paperboy.daily.plist`.
+
+```bash
+launchctl list | grep com.paperboy.daily                 # is it registered
+launchctl kickstart -p gui/$(id -u)/com.paperboy.daily   # run it right now
+tail -f data/logs/launchd.err.log                        # watch it work
+```
+
+If the Mac is asleep at 07:00, launchd runs the job when it wakes.
 
 > **Keep this folder out of `~/Desktop`, `~/Documents` and `~/Downloads`.**
 > macOS privacy protection blocks background jobs from reading those folders,
 > and the daily fetch fails with `Operation not permitted`. That is why Paperboy
 > lives in `~/Paperboy`.
+
+#### Linux
+
+The job is a systemd user timer. The script writes two units into
+`~/.config/systemd/user/`, then enables the timer.
+
+```bash
+systemctl --user list-timers paperboy-fetch.timer      # when does it run next
+systemctl --user start --no-block paperboy-fetch.service   # run it right now
+journalctl --user -u paperboy-fetch.service            # what happened
+tail -f data/logs/paperboy.log                         # watch it work
+```
+
+Use `--no-block` to run it now. Without that flag, `systemctl --user start`
+waits for the fetch to finish, which takes about two minutes and looks like a
+hang.
+
+The units are `Type=oneshot`, with `Persistent=true` on the timer. That is the
+launchd behaviour: a run missed while the machine was off happens at the next
+boot.
+
+`systemctl --user` jobs only run while you are logged in. To let the timer fire
+when you are not:
+
+```bash
+loginctl enable-linger "$USER"
+```
+
+<details>
+<summary>The two units, if you would rather write them by hand</summary>
+
+`~/.config/systemd/user/paperboy-fetch.service`
+
+```ini
+[Unit]
+Description=Paperboy daily literature fetch
+
+[Service]
+Type=oneshot
+WorkingDirectory=/path/to/paperboy
+ExecStart=/path/to/paperboy/bin/paperboy fetch --backfill 3 --log-file
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle
+```
+
+`~/.config/systemd/user/paperboy-fetch.timer`
+
+```ini
+[Unit]
+Description=Run the Paperboy fetch daily
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now paperboy-fetch.timer
+```
+
+</details>
+
+#### No launchd, no systemd
+
+Schedule the fetch with whatever your system has. A cron entry for 07:00:
+
+```cron
+0 7 * * * cd /path/to/paperboy && bin/paperboy fetch --backfill 3 --log-file
+```
 
 ---
 
@@ -593,7 +681,7 @@ So a prune runs automatically at the end of every fetch:
 - Papers published before the retention cutoff are deleted.
 - The fetch-run log is trimmed to its newest `keep_runs` rows.
 - Log files past `max_log_bytes` are cut back to their most recent half.
-  launchd appends to its log on every scheduled run and never rotates it.
+  The scheduler appends to its log on every run and never rotates it.
 - The freed pages are returned to the filesystem. SQLite does not shrink a
   file on its own, so without this the space is reused but never given back.
 
@@ -744,7 +832,7 @@ geometric shapes, containing no third-party, stock or emoji artwork.
 ├── web/                      the single-page UI
 ├── scripts/
 │   ├── install.sh            one-command setup from a fresh clone
-│   ├── install_schedule.sh   the daily launchd job
+│   ├── install_schedule.sh   the daily job: launchd or a systemd timer
 │   ├── build_app.sh          builds Paperboy.app
 │   ├── make_icon.sh          rebuilds icon.png and paperboy.icns from icon.svg
 │   └── svg2png.swift         the fallback SVG rasteriser make_icon.sh uses
@@ -792,7 +880,9 @@ hashing embedder and the API tests run against a temporary database.
 
 | Problem | Cause and fix |
 |---|---|
-| Scheduled fetch fails, `Operation not permitted` | The folder is under `~/Desktop`, `~/Documents` or `~/Downloads`. Move it to `~/Paperboy`, then rerun `scripts/install_schedule.sh`. |
+| Scheduled fetch fails, `Operation not permitted` | macOS only: the folder is under `~/Desktop`, `~/Documents` or `~/Downloads`. Move it to `~/Paperboy`, then rerun `scripts/install_schedule.sh`. |
+| `launchctl: command not found` from `install_schedule.sh` | You are on a version from before Linux support. Pull, then rerun it: on Linux it now installs a systemd user timer. |
+| Linux timer never fires | `systemctl --user` jobs stop when you log out. Run `loginctl enable-linger "$USER"`. Check the next run with `systemctl --user list-timers paperboy-fetch.timer`. |
 | `doctor` says it fell back to the hashing embedder | `model2vec` could not load, so matching is lexical and much weaker. Reinstall it, then `bin/paperboy rescore`. |
 | Digest is empty | Nothing fetched yet for that window. Run `bin/paperboy fetch --backfill 7`. |
 | Everything scores near zero | Your topic prose is too short or too far from the corpus. Write fuller descriptions and rescore. |
