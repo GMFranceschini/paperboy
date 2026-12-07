@@ -278,7 +278,7 @@ def prune(
 ) -> dict[str, Any]:
     """Drop stored history no digest can reach, and reclaim the space.
 
-    Loki takes in roughly 430 papers a day. Nothing ever removed them, so the
+    Paperboi takes in roughly 430 papers a day. Nothing ever removed them, so the
     database grew without limit while only the last few weeks were reachable.
 
     `older_than` overrides the configured retention. Either way the cutoff is

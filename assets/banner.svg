@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Loki — a local literature radar for biological research">
-  <title>Loki</title>
-  <desc>The Loki tesseract beside a star chart: field stars, an asterism and a dashed horizon.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Paperboi — a local literature radar for biological research">
+  <title>Paperboi</title>
+  <desc>The Paperboi stack of sheets and wordmark, beside a star chart: field stars, an asterism and a dashed horizon.</desc>
 
   <!--
     README banner. Source of truth for assets/banner.png, which is what the
@@ -19,6 +19,11 @@
     The mark is that icon's geometry without its plate, and the palette is the
     icon's. The asterism is an open path with one branch and no crossings: a
     line cutting across its own path reads as a mistake at any size.
+
+    The wordmark is lowercase, in whatever serif the renderer has, with the i
+    in gold — the same gold as the dot on the top sheet, so the mark and the
+    name share one accent. Lowercase because the name is a joke and title
+    case pretends otherwise.
   -->
 
   <rect width="1200" height="280" rx="26" fill="#2A1142"/>
@@ -59,23 +64,13 @@
   </g>
   <g fill="#6B4A8F"><circle cx="118" cy="44" r="2"/><circle cx="212" cy="236" r="2.5"/><circle cx="60" cy="244" r="2"/><circle cx="470" cy="40" r="2"/><circle cx="566" cy="232" r="2.5"/></g>
   <g transform="translate(48,48) scale(0.17578)">
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="24">
-      <g stroke="#8E5BC4">
-        <line x1="196" y1="196" x2="416" y2="340"/>
-        <line x1="828" y1="196" x2="716" y2="340"/>
-        <line x1="828" y1="828" x2="716" y2="630"/>
-        <line x1="196" y1="828" x2="416" y2="630"/>
-      </g>
-      <rect x="196" y="196" width="632" height="632" stroke="#F0E4FF"/>
-      <rect x="416" y="340" width="300" height="290" stroke="#C77DFF"/>
-    </g>
-    <g fill="#FFD166">
-      <circle cx="196" cy="196" r="34"/><circle cx="828" cy="196" r="34"/>
-      <circle cx="828" cy="828" r="34"/><circle cx="196" cy="828" r="34"/>
-      <circle cx="416" cy="340" r="30"/><circle cx="716" cy="340" r="30"/>
-      <circle cx="716" cy="630" r="30"/><circle cx="416" cy="630" r="30"/>
+    <rect x="322" y="298" width="380" height="428" rx="26" fill="#8E5BC4" transform="rotate(-22 512 512)"/>
+    <rect x="322" y="298" width="380" height="428" rx="26" fill="#C77DFF" transform="rotate(-8 512 512)"/>
+    <g transform="rotate(6 512 512)">
+      <rect x="322" y="298" width="380" height="428" rx="26" fill="#F0E4FF"/>
+      <circle cx="512" cy="384" r="42" fill="#FFD166"/>
     </g>
   </g>
-  <text x="268" y="142" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="1.5" fill="#F0E4FF" text-anchor="start">Loki</text>
-  <text x="268" y="180" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#C9A9E8" text-anchor="start">A local literature radar for biological research</text>
+  <text x="268" y="146" font-family="Georgia, 'Iowan Old Style', Charter, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="-1" fill="#F0E4FF" text-anchor="start">paperbo<tspan fill="#FFD166">i</tspan></text>
+  <text x="270" y="184" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#C9A9E8" text-anchor="start">A local literature radar for biological research</text>
 </svg>

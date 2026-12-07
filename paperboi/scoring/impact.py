@@ -1,6 +1,6 @@
 """Journal prestige lookup, backed by config/journals.json.
 
-Impact factors are not available from any free API, so Loki ships a curated
+Impact factors are not available from any free API, so Paperboi ships a curated
 table. Matching is tolerant: full title, ISO abbreviation and ISSN all work,
 and punctuation, case and a leading "The" are ignored.
 """

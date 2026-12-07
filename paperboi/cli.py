@@ -1,4 +1,4 @@
-"""Command line entry point: loki fetch | serve | top | rescore | stats | doctor."""
+"""Command line entry point: paperboi fetch | serve | top | rescore | stats | doctor."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def _setup_logging(verbose: bool, to_file: bool = False) -> None:
     handlers: list[logging.Handler] = [logging.StreamHandler(sys.stderr)]
     if to_file:
         ensure_dirs()
-        handlers.append(logging.FileHandler(LOG_DIR / "loki.log"))
+        handlers.append(logging.FileHandler(LOG_DIR / "paperboi.log"))
     logging.basicConfig(
         level=logging.DEBUG if verbose else logging.INFO,
         format="%(asctime)s %(levelname)-7s %(name)-22s %(message)s",
@@ -204,7 +204,7 @@ def cmd_top(args) -> int:
     )
     print(f"\n{header}\n{'=' * len(header)}")
     if not result["papers"]:
-        print("\nNothing stored for this window yet. Run:  loki fetch --backfill 7\n")
+        print("\nNothing stored for this window yet. Run:  paperboi fetch --backfill 7\n")
         return 0
     print(f"{result['considered']} papers considered\n")
     _print_papers(result["papers"], show_saved=True)
@@ -212,7 +212,7 @@ def cmd_top(args) -> int:
 
 
 def _server_pid() -> int | None:
-    """The PID of a running Loki server, or None."""
+    """The PID of a running Paperboi server, or None."""
     if not PID_FILE.exists():
         return None
     try:
@@ -237,8 +237,8 @@ def cmd_serve(args) -> int:
     running = _server_pid()
     if running and not args.reload:
         print(
-            f"Loki is already serving (pid {running}). "
-            f"Open http://{args.host}:{args.port} or run 'loki stop' first.",
+            f"Paperboi is already serving (pid {running}). "
+            f"Open http://{args.host}:{args.port} or run 'paperboi stop' first.",
             file=sys.stderr,
         )
         return 1
@@ -247,10 +247,10 @@ def cmd_serve(args) -> int:
     PID_FILE.write_text(str(os.getpid()))
     atexit.register(lambda: PID_FILE.unlink(missing_ok=True))
 
-    print(f"Loki is serving on http://{args.host}:{args.port}")
+    print(f"Paperboi is serving on http://{args.host}:{args.port}")
     try:
         uvicorn.run(
-            "loki.server:app",
+            "paperboi.server:app",
             host=args.host,
             port=args.port,
             reload=args.reload,
@@ -262,10 +262,10 @@ def cmd_serve(args) -> int:
 
 
 def cmd_stop(args) -> int:
-    """Stop a server started by the app or by 'loki serve'."""
+    """Stop a server started by the app or by 'paperboi serve'."""
     pid = _server_pid()
     if not pid:
-        print("Loki is not running.")
+        print("Paperboi is not running.")
         return 0
 
     try:
@@ -277,10 +277,10 @@ def cmd_stop(args) -> int:
     for _ in range(40):
         time.sleep(0.25)
         if _server_pid() is None:
-            print(f"Stopped Loki (pid {pid}).")
+            print(f"Stopped Paperboi (pid {pid}).")
             return 0
 
-    print(f"Loki (pid {pid}) did not stop; sending SIGKILL.", file=sys.stderr)
+    print(f"Paperboi (pid {pid}) did not stop; sending SIGKILL.", file=sys.stderr)
     try:
         os.kill(pid, signal.SIGKILL)
     except ProcessLookupError:
@@ -292,9 +292,9 @@ def cmd_stop(args) -> int:
 def cmd_status(args) -> int:
     pid = _server_pid()
     if pid:
-        print(f"Loki is running (pid {pid}).")
+        print(f"Paperboi is running (pid {pid}).")
         return 0
-    print("Loki is not running.")
+    print("Paperboi is not running.")
     return 1
 
 
@@ -309,10 +309,10 @@ def cmd_stats(args) -> int:
 
 
 def cmd_doctor(args) -> int:
-    """Check that every piece Loki needs is in place."""
+    """Check that every piece Paperboi needs is in place."""
     ok = True
 
-    print(f"Loki {__version__}")
+    print(f"Paperboi {__version__}")
     print(f"Python {sys.version.split()[0]}")
 
     print(f"\nConfig        {INTERESTS_FILE}")
@@ -392,10 +392,10 @@ def cmd_doctor(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="loki",
+        prog="paperboi",
         description="A local daily literature radar for biological research.",
     )
-    parser.add_argument("--version", action="version", version=f"loki {__version__}")
+    parser.add_argument("--version", action="version", version=f"paperboi {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true", help="debug logging")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -409,7 +409,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_fetch.add_argument("--start", type=_parse_day, metavar="YYYY-MM-DD")
     p_fetch.add_argument("--end", type=_parse_day, metavar="YYYY-MM-DD")
-    p_fetch.add_argument("--log-file", action="store_true", help="also write data/logs/loki.log")
+    p_fetch.add_argument("--log-file", action="store_true", help="also write data/logs/paperboi.log")
     p_fetch.set_defaults(func=cmd_fetch)
 
     p_top = sub.add_parser("top", help="print the top papers for a window")

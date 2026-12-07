@@ -1,8 +1,8 @@
 # ============================================================================
-# Loki — your research interest profile
+# Paperboi — your research interest profile
 # ============================================================================
 # This file controls WHAT gets fetched and HOW it gets ranked.
-# Edit it, then run:  ./loki fetch --backfill 7
+# Edit it, then run:  ./paperboi fetch --backfill 7
 #
 # Each topic has:
 #   name     a label shown in the web UI
@@ -126,7 +126,7 @@ sources:
   biorxiv:
     enabled: true
     servers: [biorxiv, medrxiv]
-    # Preprint servers have no keyword search, so Loki downloads everything in
+    # Preprint servers have no keyword search, so Paperboi downloads everything in
     # the date range and relies on embedding relevance to filter it.
     # Restrict to these categories, or leave empty for all of them.
     categories: []
@@ -135,7 +135,7 @@ sources:
 # ----------------------------------------------------------------------------
 # Storage
 # ----------------------------------------------------------------------------
-# Loki stores about 430 new papers a day. A digest only ever reaches back the
+# Paperboi stores about 430 new papers a day. A digest only ever reaches back the
 # month window plus its padding, so anything older is kept but never shown.
 # Without pruning the database grows by roughly 0.7 GB a year.
 #
@@ -143,7 +143,7 @@ sources:
 # a paper a digest could still show is never deleted, and a paper you saved
 # with the star in the web UI is never deleted at all.
 storage:
-  # Days of history to keep. 0 keeps everything, as Loki did before.
+  # Days of history to keep. 0 keeps everything, as Paperboi did before.
   retention_days: 60
   # Rows to keep in the fetch-run log.
   keep_runs: 200

@@ -1,42 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Loki">
-  <title>Loki</title>
-  <desc>A tesseract: a cube within a cube, corners joined, vertices marked.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Paperboi">
+  <title>Paperboi</title>
+  <desc>A stack of three fanned sheets of paper, the top one marked with a gold dot.</desc>
 
   <!--
-    Minimal geometric mark: a 2D projection of a hypercube, with its eight
-    visible vertices marked. Solid fills and plain strokes only — no
-    gradients, no blur filters, no embedded fonts — so every renderer draws
-    it identically and it stays legible at 16 px. The geometry is plain
-    mathematics, not anyone's artwork.
+    Minimal flat mark: three sheets, fanned, with the top one marked. It says
+    what the app does — a pile of papers with one picked out of it. Solid
+    fills and plain strokes only — no gradients, no blur filters, no embedded
+    fonts — so every renderer draws it identically and it stays legible at
+    16 px, where the fan survives as a stack and the gold dot as a dot.
 
-    The inner cube is offset up and to the right rather than centred. A
-    concentric version reads as a picture frame; the offset is what makes
-    the projection look like four dimensions.
+    The three sheets share one rectangle and differ only in rotation, so the
+    fan stays even if the sheet changes. Rotation is about the plate's centre;
+    the widest, -22 degrees, keeps the corners inside 226..798, clear of the
+    rounded edge. The spread is wide on purpose: at 6 degrees between sheets
+    the lower two vanished under the top one by 64 px, and the mark read as
+    one card. The gold dot sits inside the top sheet's group so that it tilts
+    with the sheet: left upright it reads as a sticker laid on top rather
+    than a mark made on the page.
   -->
 
   <rect x="32" y="32" width="960" height="960" rx="216" fill="#2A1142"/>
 
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="24">
-    <!-- the four edges joining the outer cube to the inner one -->
-    <g stroke="#8E5BC4">
-      <line x1="196" y1="196" x2="416" y2="340"/>
-      <line x1="828" y1="196" x2="716" y2="340"/>
-      <line x1="828" y1="828" x2="716" y2="630"/>
-      <line x1="196" y1="828" x2="416" y2="630"/>
-    </g>
-    <rect x="196" y="196" width="632" height="632" stroke="#F0E4FF"/>
-    <rect x="416" y="340" width="300" height="290" stroke="#C77DFF"/>
-  </g>
-
-  <!-- the eight vertices -->
-  <g fill="#FFD166">
-    <circle cx="196" cy="196" r="34"/>
-    <circle cx="828" cy="196" r="34"/>
-    <circle cx="828" cy="828" r="34"/>
-    <circle cx="196" cy="828" r="34"/>
-    <circle cx="416" cy="340" r="30"/>
-    <circle cx="716" cy="340" r="30"/>
-    <circle cx="716" cy="630" r="30"/>
-    <circle cx="416" cy="630" r="30"/>
+  <rect x="322" y="298" width="380" height="428" rx="26" fill="#8E5BC4" transform="rotate(-22 512 512)"/>
+  <rect x="322" y="298" width="380" height="428" rx="26" fill="#C77DFF" transform="rotate(-8 512 512)"/>
+  <g transform="rotate(6 512 512)">
+    <rect x="322" y="298" width="380" height="428" rx="26" fill="#F0E4FF"/>
+    <circle cx="512" cy="384" r="42" fill="#FFD166"/>
   </g>
 </svg>

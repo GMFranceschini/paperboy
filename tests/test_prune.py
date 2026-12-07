@@ -4,9 +4,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from loki import db
-from loki.config import Config, EmbeddingConfig, Scoring, StorageConfig, Topic
-from loki.pipeline import minimum_retention_days, prune, today_utc, trim_logs, windows
+from paperboi import db
+from paperboi.config import Config, EmbeddingConfig, Scoring, StorageConfig, Topic
+from paperboi.pipeline import minimum_retention_days, prune, today_utc, trim_logs, windows
 
 from test_db import make
 
@@ -139,7 +139,7 @@ def test_the_unused_summary_column_is_blanked(store):
 def test_an_oversized_log_is_trimmed_to_its_tail(tmp_path, monkeypatch):
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
-    monkeypatch.setattr("loki.paths.LOG_DIR", log_dir)
+    monkeypatch.setattr("paperboi.paths.LOG_DIR", log_dir)
     big = log_dir / "app.log"
     big.write_bytes(b"".join(f"line {i}\n".encode() for i in range(50_000)))
     before = big.stat().st_size
@@ -159,7 +159,7 @@ def test_an_oversized_log_is_trimmed_to_its_tail(tmp_path, monkeypatch):
 def test_a_small_log_is_left_alone(tmp_path, monkeypatch):
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
-    monkeypatch.setattr("loki.paths.LOG_DIR", log_dir)
+    monkeypatch.setattr("paperboi.paths.LOG_DIR", log_dir)
     small = log_dir / "app.log"
     small.write_text("one line\n")
     cfg = Config(

@@ -21,12 +21,12 @@ log = logging.getLogger(__name__)
 
 WINDOWS = ("day", "week", "month")
 
-# Loki listens on the loopback interface, which is not by itself a boundary a
+# Paperboi listens on the loopback interface, which is not by itself a boundary a
 # browser respects. Two attacks reach a localhost server from an ordinary web
 # page the user happens to have open:
 #
 #   DNS rebinding   A hostname the attacker controls resolves to 127.0.0.1,
-#                   so their page becomes same-origin with Loki and can read
+#                   so their page becomes same-origin with Paperboi and can read
 #                   every response. The Host header still carries their name.
 #   Cross-site POST A plain form or fetch POST needs no preflight, so any page
 #                   can trigger one. It cannot read the reply, but /api/fetch
@@ -53,17 +53,17 @@ def _hostname(value: str | None) -> str:
 
 
 def _allowed_hosts() -> frozenset[str]:
-    """Loopback names, plus anything LOKI_ALLOWED_HOSTS adds.
+    """Loopback names, plus anything PAPERBOI_ALLOWED_HOSTS adds.
 
-    Set it when reaching Loki through another name on purpose, for example a
-    reverse proxy or a container: LOKI_ALLOWED_HOSTS=loki.lan,10.0.0.4
+    Set it when reaching Paperboi through another name on purpose, for example a
+    reverse proxy or a container: PAPERBOI_ALLOWED_HOSTS=paperboi.lan,10.0.0.4
     """
-    extra = os.environ.get("LOKI_ALLOWED_HOSTS", "")
+    extra = os.environ.get("PAPERBOI_ALLOWED_HOSTS", "")
     return LOOPBACK_NAMES | {h.strip().lower() for h in extra.split(",") if h.strip()}
 
 
 
-app = FastAPI(title="Loki", version=__version__, docs_url="/api/docs", redoc_url=None)
+app = FastAPI(title="Paperboi", version=__version__, docs_url="/api/docs", redoc_url=None)
 
 # One fetch at a time. A second request gets told one is already running.
 _fetch_lock = asyncio.Lock()
@@ -81,8 +81,8 @@ async def only_from_this_machine(request, call_next):
             status_code=421,
             content={
                 "detail": (
-                    f"Loki only answers to a loopback address, not {host!r}. "
-                    "Set LOKI_ALLOWED_HOSTS if you meant to reach it by that name."
+                    f"Paperboi only answers to a loopback address, not {host!r}. "
+                    "Set PAPERBOI_ALLOWED_HOSTS if you meant to reach it by that name."
                 )
             },
         )

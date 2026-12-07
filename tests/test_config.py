@@ -3,7 +3,7 @@
 import pytest
 import yaml
 
-from loki.config import ConfigError, load_config, save_topics, validate_topic_payload
+from paperboi.config import ConfigError, load_config, save_topics, validate_topic_payload
 
 GOOD_PROSE = "CRISPR genome editing and base editing in primary human cells and tissues."
 
@@ -180,13 +180,13 @@ def test_save_creates_a_file_that_did_not_exist(tmp_path):
 
 
 def test_padding_accepts_a_single_number(tmp_path):
-    from loki.config import _parse_padding
+    from paperboi.config import _parse_padding
 
     assert _parse_padding(10) == (10, ())
 
 
 def test_padding_accepts_a_mapping_per_window():
-    from loki.config import _parse_padding
+    from paperboi.config import _parse_padding
 
     default, overrides = _parse_padding({"day": 5, "week": 10, "month": 10})
     assert dict(overrides) == {"day": 5, "week": 10, "month": 10}
@@ -194,7 +194,7 @@ def test_padding_accepts_a_mapping_per_window():
 
 
 def test_padding_mapping_supports_a_default():
-    from loki.config import _parse_padding
+    from paperboi.config import _parse_padding
 
     default, overrides = _parse_padding({"day": 5, "default": 10})
     assert default == 10
@@ -202,7 +202,7 @@ def test_padding_mapping_supports_a_default():
 
 
 def test_padding_rejects_a_negative_number():
-    from loki.config import ConfigError, _parse_padding
+    from paperboi.config import ConfigError, _parse_padding
 
     with pytest.raises(ConfigError, match="cannot be negative"):
         _parse_padding(-5)
@@ -211,21 +211,21 @@ def test_padding_rejects_a_negative_number():
 
 
 def test_padding_rejects_an_unknown_window():
-    from loki.config import ConfigError, _parse_padding
+    from paperboi.config import ConfigError, _parse_padding
 
     with pytest.raises(ConfigError, match="unknown window"):
         _parse_padding({"fortnight": 14})
 
 
 def test_padding_rejects_nonsense():
-    from loki.config import ConfigError, _parse_padding
+    from paperboi.config import ConfigError, _parse_padding
 
     with pytest.raises(ConfigError, match="whole number"):
         _parse_padding("soon")
 
 
 def test_scoring_reports_padding_per_window():
-    from loki.config import Scoring
+    from paperboi.config import Scoring
 
     scoring = Scoring(window_padding_days=10, window_padding=(("day", 5),))
     assert scoring.padding_by_window == {"day": 5, "week": 10, "month": 10}
@@ -237,7 +237,7 @@ def test_scoring_reports_padding_per_window():
 
 
 def test_weights_are_stored_normalised():
-    from loki.config import validate_weights
+    from paperboi.config import validate_weights
 
     assert validate_weights({"relevance_weight": 55, "impact_weight": 45}) == {
         "relevance_weight": 0.55, "impact_weight": 0.45
@@ -245,28 +245,28 @@ def test_weights_are_stored_normalised():
 
 
 def test_no_weights_means_leave_them_alone():
-    from loki.config import validate_weights
+    from paperboi.config import validate_weights
 
     assert validate_weights(None) is None
     assert validate_weights({}) is None
 
 
 def test_weights_must_come_as_a_pair():
-    from loki.config import ConfigError, validate_weights
+    from paperboi.config import ConfigError, validate_weights
 
     with pytest.raises(ConfigError, match="both"):
         validate_weights({"relevance_weight": 1.0})
 
 
 def test_weights_cannot_both_be_zero():
-    from loki.config import ConfigError, validate_weights
+    from paperboi.config import ConfigError, validate_weights
 
     with pytest.raises(ConfigError, match="some weight"):
         validate_weights({"relevance_weight": 0, "impact_weight": 0})
 
 
 def test_weights_reject_the_negative_and_the_unreadable():
-    from loki.config import ConfigError, validate_weights
+    from paperboi.config import ConfigError, validate_weights
 
     with pytest.raises(ConfigError, match="negative"):
         validate_weights({"relevance_weight": -1, "impact_weight": 2})
@@ -276,7 +276,7 @@ def test_weights_reject_the_negative_and_the_unreadable():
 
 def test_one_side_may_carry_everything():
     """Ranking by topic match alone is a legitimate choice."""
-    from loki.config import validate_weights
+    from paperboi.config import validate_weights
 
     assert validate_weights({"relevance_weight": 1, "impact_weight": 0}) == {
         "relevance_weight": 1.0, "impact_weight": 0.0
@@ -287,7 +287,7 @@ def test_saving_weights_keeps_the_comments_and_the_rest(tmp_path):
     import shutil
     from pathlib import Path
 
-    from loki.config import load_config, save_topics
+    from paperboi.config import load_config, save_topics
 
     path = tmp_path / "interests.yaml"
     shutil.copy2(Path("config/interests.yaml"), path)

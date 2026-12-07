@@ -5,11 +5,11 @@ from datetime import date
 import numpy as np
 import pytest
 
-from loki.config import Config, Scoring, Topic
-from loki.scoring.embed import HashingEmbedder
-from loki.scoring.impact import JournalIndex
-from loki.scoring.score import Scorer
-from loki.pipeline import BASE_WINDOW_DAYS, windows
+from paperboi.config import Config, Scoring, Topic
+from paperboi.scoring.embed import HashingEmbedder
+from paperboi.scoring.impact import JournalIndex
+from paperboi.scoring.score import Scorer
+from paperboi.pipeline import BASE_WINDOW_DAYS, windows
 
 
 @pytest.fixture

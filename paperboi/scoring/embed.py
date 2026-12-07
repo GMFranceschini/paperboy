@@ -6,7 +6,7 @@ model2vec   Static distilled embeddings. Real semantic similarity, CPU only,
             about 30 MB. Downloads once, then works offline.
 hashing     Pure-numpy hashed bag-of-words. No download, no model. Lexical
             only, so it misses papers that use different wording than your
-            topic prose. It exists so Loki always runs.
+            topic prose. It exists so Paperboi always runs.
 """
 
 from __future__ import annotations

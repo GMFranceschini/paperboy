@@ -4,8 +4,8 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
-from loki.sources.biorxiv import parse_preprint
-from loki.sources.pubmed import _is_excluded, parse_article
+from paperboi.sources.biorxiv import parse_preprint
+from paperboi.sources.pubmed import _is_excluded, parse_article
 
 ARTICLE_XML = """
 <PubmedArticle>
