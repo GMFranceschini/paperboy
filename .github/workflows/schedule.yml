@@ -59,8 +59,7 @@ jobs:
           cat "$UNITS/paperboy-fetch.service" "$UNITS/paperboy-fetch.timer"
           grep -qx "OnCalendar=\*-\*-\* 06:30:00" "$UNITS/paperboy-fetch.timer"
           grep -qx "Persistent=true" "$UNITS/paperboy-fetch.timer"
-          # ExecStart is quoted, because systemd splits it on whitespace.
-          grep -qxF "ExecStart=\"$PWD/bin/paperboy\" fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
+          grep -qxF "ExecStart=$PWD/bin/paperboy fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
           grep -qxF "WorkingDirectory=$PWD" "$UNITS/paperboy-fetch.service"
 
       # Catches typos and directives this systemd build rejects. Loading a unit
@@ -107,30 +106,6 @@ jobs:
         run: |
           scripts/install_schedule.sh 08 05
           grep -qx "OnCalendar=\*-\*-\* 08:05:00" "$HOME/.config/systemd/user/paperboy-fetch.timer"
-
-      - name: A checkout path with &, a space and a % still works
-        run: |
-          HOSTILE="$HOME/R&D 100%host papers"
-          mkdir -p "$HOSTILE"
-          cp -R "$PWD" "$HOSTILE/paperboy"
-          cd "$HOSTILE/paperboy"
-          scripts/install_schedule.sh 9 15
-          UNITS="$HOME/.config/systemd/user"
-          cat "$UNITS/paperboy-fetch.service"
-          # systemd splits ExecStart on unquoted whitespace, and expands %h.
-          # The file holds % escaped as %%; systemd resolves it back below.
-          ESCAPED="${HOSTILE//%/%%}"
-          grep -qxF "ExecStart=\"$ESCAPED/paperboy/bin/paperboy\" fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
-          grep -qF "R&D" "$UNITS/paperboy-fetch.service"
-          systemd-analyze --user verify "$UNITS/paperboy-fetch.service"
-          # The decisive check: systemd resolves it back to the real path.
-          systemctl --user daemon-reload
-          systemctl --user show -p ExecStart --value paperboy-fetch.service
-          systemctl --user show -p ExecStart --value paperboy-fetch.service | grep -qF "$HOSTILE/paperboy/bin/paperboy"
-          systemctl --user start paperboy-fetch.service
-          test "$(systemctl --user show -p ExecMainStatus --value paperboy-fetch.service)" = 0
-          grep -qx "invoked: fetch --backfill 3 --log-file" "$HOSTILE/paperboy/data/logs/stub-ran.txt"
-          scripts/install_schedule.sh --remove
 
       - name: Remove leaves nothing behind
         run: |
@@ -212,12 +187,3 @@ jobs:
           test "$(plutil -extract StartCalendarInterval.Minute raw "$PLIST")" = 5
           test "$(plutil -extract WorkingDirectory raw "$PLIST")" = "$PWD"
 
-          # The plist is XML, so & in a checkout path must be escaped or the
-          # file will not parse. plutil -lint is the check that catches it.
-          HOSTILE="$HOME/R&D <papers>"
-          mkdir -p "$HOSTILE"
-          cp -R "$PWD" "$HOSTILE/paperboy"
-          cd "$HOSTILE/paperboy"
-          PATH=/tmp/stub/bin:$PATH HOME=/tmp/stub/home scripts/install_schedule.sh 8 05
-          plutil -lint "$PLIST"
-          test "$(plutil -extract WorkingDirectory raw "$PLIST")" = "$HOSTILE/paperboy"

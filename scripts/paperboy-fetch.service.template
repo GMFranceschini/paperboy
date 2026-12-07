@@ -4,7 +4,7 @@ Description=Paperboy daily literature fetch
 [Service]
 Type=oneshot
 WorkingDirectory=__ROOT__
-ExecStart="__ROOT__/bin/paperboy" fetch --backfill __BACKFILL__ --log-file
+ExecStart=__ROOT__/bin/paperboy fetch --backfill __BACKFILL__ --log-file
 
 # Type=oneshot disables the start timeout by default, so a fetch is never cut
 # off at DefaultTimeoutStartSec. Said out loud, with room to spare: a run takes
