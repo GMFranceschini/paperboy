@@ -118,8 +118,10 @@ jobs:
           UNITS="$HOME/.config/systemd/user"
           cat "$UNITS/paperboy-fetch.service"
           # systemd splits ExecStart on unquoted whitespace, and expands %h.
-          grep -qxF "ExecStart=\"$HOSTILE/paperboy/bin/paperboy\" fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
-          grep -qF "100%%host" "$UNITS/paperboy-fetch.service"
+          # The file holds % escaped as %%; systemd resolves it back below.
+          ESCAPED="${HOSTILE//%/%%}"
+          grep -qxF "ExecStart=\"$ESCAPED/paperboy/bin/paperboy\" fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
+          grep -qF "R&D" "$UNITS/paperboy-fetch.service"
           systemd-analyze --user verify "$UNITS/paperboy-fetch.service"
           # The decisive check: systemd resolves it back to the real path.
           systemctl --user daemon-reload
