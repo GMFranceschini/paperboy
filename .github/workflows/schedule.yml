@@ -59,8 +59,9 @@ jobs:
           cat "$UNITS/paperboy-fetch.service" "$UNITS/paperboy-fetch.timer"
           grep -qx "OnCalendar=\*-\*-\* 06:30:00" "$UNITS/paperboy-fetch.timer"
           grep -qx "Persistent=true" "$UNITS/paperboy-fetch.timer"
-          grep -qx "ExecStart=$PWD/bin/paperboy fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
-          grep -qx "WorkingDirectory=$PWD" "$UNITS/paperboy-fetch.service"
+          # ExecStart is quoted, because systemd splits it on whitespace.
+          grep -qxF "ExecStart=\"$PWD/bin/paperboy\" fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
+          grep -qxF "WorkingDirectory=$PWD" "$UNITS/paperboy-fetch.service"
 
       # Catches typos and directives this systemd build rejects. Loading a unit
       # only warns; verify turns that into a failure.
