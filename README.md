@@ -354,7 +354,7 @@ The job is a systemd user timer. The script writes two units into
 systemctl --user list-timers paperboy-fetch.timer      # when does it run next
 systemctl --user start --no-block paperboy-fetch.service   # run it right now
 journalctl --user -u paperboy-fetch.service            # what happened
-tail -f data/logs/*.log                                # watch it work
+tail -f data/logs/paperboy.log                         # watch it work
 ```
 
 Use `--no-block` to run it now. Without that flag, `systemctl --user start`
@@ -385,6 +385,7 @@ Description=Paperboy daily literature fetch
 Type=oneshot
 WorkingDirectory=/path/to/paperboy
 ExecStart=/path/to/paperboy/bin/paperboy fetch --backfill 3 --log-file
+TimeoutStartSec=30min
 Nice=10
 IOSchedulingClass=idle
 ```

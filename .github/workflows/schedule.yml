@@ -23,7 +23,7 @@ jobs:
     name: systemd user timer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Hosted runners give the runner user no login session, so
       # `systemctl --user` fails with "Failed to connect to bus". Lingering
@@ -71,6 +71,13 @@ jobs:
           systemd-analyze --user verify "$UNITS/paperboy-fetch.timer"
           systemd-analyze calendar '*-*-* 06:30:00'
 
+      # A fetch takes about two minutes. If anything ever caps the start
+      # timeout at the 90s default, the daily fetch would be killed mid-run.
+      - name: The start timeout cannot cut a fetch short
+        run: |
+          systemctl --user show -p TimeoutStartUSec --value paperboy-fetch.service
+          test "$(systemctl --user show -p TimeoutStartUSec --value paperboy-fetch.service)" = "30min"
+
       - name: Timer is enabled and scheduled
         run: |
           test "$(systemctl --user is-enabled paperboy-fetch.timer)" = enabled
@@ -109,6 +116,10 @@ jobs:
           ! systemctl --user is-enabled paperboy-fetch.timer 2>/dev/null
           # Removing a schedule that is not installed is not an error.
           scripts/install_schedule.sh --remove | grep -q "No schedule was installed"
+          # A half-installed state is still cleaned up, not reported as absent.
+          mkdir -p "$UNITS" && touch "$UNITS/paperboy-fetch.service"
+          scripts/install_schedule.sh --remove | grep -q "Removed the daily schedule"
+          test ! -e "$UNITS/paperboy-fetch.service"
 
       - name: Bad arguments are rejected
         run: |
@@ -120,7 +131,7 @@ jobs:
     name: unsupported systems install nothing
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # The bug this guards: the old script wrote a launchd plist before
       # reaching launchctl, so a Linux run failed and left a stray file.
@@ -148,7 +159,7 @@ jobs:
     name: launchd plist
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # launchctl bootstrap needs a GUI session the runner may not have, so
       # this checks the rendered plist rather than registering the job.

@@ -6,6 +6,11 @@ Type=oneshot
 WorkingDirectory=__ROOT__
 ExecStart=__ROOT__/bin/paperboy fetch --backfill __BACKFILL__ --log-file
 
+# Type=oneshot disables the start timeout by default, so a fetch is never cut
+# off at DefaultTimeoutStartSec. Said out loud, with room to spare: a run takes
+# about two minutes, and this still bounds a hang.
+TimeoutStartSec=30min
+
 # Stay out of the way of whatever you are doing.
 Nice=10
 IOSchedulingClass=idle

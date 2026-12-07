@@ -67,7 +67,7 @@ uninstall_launchd() {
 
 uninstall_systemd() {
     local unit_dir="$HOME/.config/systemd/user"
-    if [ -f "$unit_dir/paperboy-fetch.timer" ]; then
+    if [ -f "$unit_dir/paperboy-fetch.timer" ] || [ -f "$unit_dir/paperboy-fetch.service" ]; then
         systemctl --user disable --now paperboy-fetch.timer 2>/dev/null || true
         rm -f "$unit_dir/paperboy-fetch.timer" "$unit_dir/paperboy-fetch.service"
         systemctl --user daemon-reload

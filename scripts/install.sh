@@ -3,7 +3,7 @@
 #
 #   scripts/install.sh              create the environment and check it
 #   scripts/install.sh --schedule   also install the daily 07:00 fetch
-#   scripts/install.sh --app        also build Paperboy.app and put it on the Desktop
+#   scripts/install.sh --app        also build Paperboy.app and put it on the Desktop (macOS)
 #
 # Safe to rerun: it reuses an existing .venv rather than rebuilding it.
 
@@ -53,7 +53,13 @@ say "Checking config, model, database and network"
 for arg in "$@"; do
     case "$arg" in
         --schedule) say "Installing the daily fetch"; "$ROOT/scripts/install_schedule.sh" ;;
-        --app)      say "Building Paperboy.app";          "$ROOT/scripts/build_app.sh" --desktop ;;
+        --app)
+            if [ "$(uname -s)" != "Darwin" ]; then
+                echo "Skipping --app: Paperboy.app is macOS-only." >&2
+            else
+                say "Building Paperboy.app"; "$ROOT/scripts/build_app.sh" --desktop
+            fi
+            ;;
     esac
 done
 
