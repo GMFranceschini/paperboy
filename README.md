@@ -100,7 +100,7 @@ bin/paperboy doctor                   # health check
 # Full documentation
 
 - [Install](#install) — requirements, the installer, doing it by hand
-- [Coming from Paperboi](#coming-from-paperboi) — the 0.3.0 rename: move your topics, start fresh
+- [Coming from Loki](#coming-from-loki) — move your topics across, start fresh
 - [The app](#the-app) — `Paperboy.app`, rebuilding it, why it exits straight away
 - [Daily use](#daily-use) — every command, and the `launchd` schedule
 - [Setting your topics](#setting-your-topics) — how to write prose that matches
@@ -186,10 +186,11 @@ fails with `Operation not permitted`. `~/Paperboy` is a good home.
 
 ---
 
-## Coming from Paperboi
+## Coming from Loki
 
-Paperboy was called Paperboi until 0.3.0. The package, the command, the
-database file, the app bundle and the scheduled job all changed name.
+Paperboy was called Loki in its first version. The package, the command, the
+database file, the app bundle and the scheduled job all have different names
+now.
 
 **Nothing migrates itself.** No code looks for the old names, and none will be
 added. Treat it as a fresh install that inherits one file.
@@ -201,8 +202,8 @@ rebuilds it.
 
 ```bash
 # 1. Shut the old install down.
-cd ~/Paperboi
-bin/paperboi stop
+cd ~/Loki
+bin/loki stop
 scripts/install_schedule.sh --remove
 
 # 2. Clone the new one and carry your topics across.
@@ -219,20 +220,21 @@ scripts/build_app.sh --apps
 
 Three things need your hand afterwards:
 
-- **Trash the old `Paperboi.app`.** macOS protects app bundles, so no script
-  can remove it for you. Find it in `/Applications`, on the Desktop, or in the
-  old project folder, and drag it to the Trash. Left in place it still starts a
-  server on port 8713 from a project that no longer exists.
-- **`PAPERBOI_*` environment variables are gone.** If your shell profile sets
-  `PAPERBOI_ROOT`, `PAPERBOI_DATA`, `PAPERBOI_PORT` or
-  `PAPERBOI_ALLOWED_HOSTS`, rename them to `PAPERBOY_*`. They are not read
-  under the old names, and a stale `PAPERBOI_DATA` points at nothing.
-- **Delete `~/Paperboi` once the new install works.** Keep it until then: it
-  holds the only copy of your old database, and `bin/paperboy stats` is how you
+- **Trash the old `Loki.app`.** macOS protects app bundles on the Desktop, so
+  the build script will not always remove one for you. Find it in
+  `/Applications`, on the Desktop, or in the old project folder, and drag it to
+  the Trash. Left in place it still starts a server on port 8713 from a project
+  that no longer exists.
+- **`LOKI_*` environment variables are gone.** If your shell profile sets
+  `LOKI_ROOT`, `LOKI_DATA`, `LOKI_PORT` or `LOKI_ALLOWED_HOSTS`, rename them to
+  `PAPERBOY_*`. They are not read under the old names, and a stale `LOKI_DATA`
+  points at nothing.
+- **Delete `~/Loki` once the new install works.** Keep it until then: it holds
+  the only copy of your old database, and `bin/paperboy stats` is how you
   confirm you no longer need it.
 
 > **Starred papers do not come across.** There is no export, and the star lives
-> in the database. If you have papers saved, run `bin/paperboi saved` in the old
+> in the database. If you have papers saved, run `bin/loki saved` in the old
 > install first and keep the list somewhere, then star them again once the new
 > one has fetched. Check before you delete the old folder.
 

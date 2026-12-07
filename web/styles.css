@@ -1,19 +1,19 @@
 /* Paperboy — local literature radar */
 
 :root {
-  --bg: #faf9f6;
-  --surface: #ffffff;
-  --surface-2: #f3f1ec;
-  --border: #e5e1d8;
-  --text: #1b1915;
-  --text-dim: #5e5a52;
-  --text-faint: #8d887e;
-  --accent: #6d4aa8;
-  --accent-soft: #f0eaf8;
-  --relevance: #2e7d5b;
-  --impact: #9a6b17;
-  --preprint: #7a52c7;
-  --danger: #c0392b;
+  --bg: #f5e7da;
+  --surface: #fffaf5;
+  --surface-2: #efded0;
+  --border: #e3cdb6;
+  --text: #241a12;
+  --text-dim: #6b5748;
+  --text-faint: #9a8575;
+  --accent: #2873c9;
+  --accent-soft: #dfe9f8;
+  --relevance: #2873c9;
+  --impact: #c32253;
+  --preprint: #c32253;
+  --danger: #b4342a;
   --radius: 9.6px;
   --shadow: none;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
@@ -22,108 +22,110 @@
      rather than a dashboard, and it separates titles from the interface. */
   --serif: ui-serif, "New York", Charter, "Iowan Old Style", Georgia, serif;
 
-  /* Tag fills. One palette serves both themes: lightening these for dark mode
-     would drop the white label below a readable contrast. Each clears 4.5:1
-     against white. */
-  --tag-if-bg: #f7ecd9; --tag-if-fg: #85571a;
-  --tag-preprint-bg: #ebe6f7; --tag-preprint-fg: #5b4596;
-  --tag-none-bg: #efece5; --tag-none-fg: #6e6961;
-  --star: #d9a93f;
+  /* Fixed tag fills, one pair per theme. Each foreground clears 4.5:1 on the
+     surface behind it, so the label stays readable without a border. */
+  --tag-if-bg: #f8f2e2; --tag-if-fg: #8e6e19;
+  --tag-preprint-bg: #f8e2e9; --tag-preprint-fg: #c32253;
+  --tag-none-bg: #efe4d8; --tag-none-fg: #6b5748;
+  --star: #eb346b;
 
-  --tag-0-bg: #eaf8e0; --tag-0-fg: #468618;
-  --tag-1-bg: #e2f8e0; --tag-1-fg: #218618;
-  --tag-2-bg: #e0f8e6; --tag-2-fg: #188632;
-  --tag-3-bg: #e0f8ed; --tag-3-fg: #188656;
-  --tag-4-bg: #e0f8f5; --tag-4-fg: #18867b;
-  --tag-5-bg: #e0f3f8; --tag-5-fg: #186e86;
-  --tag-6-bg: #e0ebf8; --tag-6-fg: #184a86;
-  --tag-7-bg: #e0e3f8; --tag-7-fg: #182586;
-  --tag-8-bg: #e5e0f8; --tag-8-fg: #2e1886;
-  --tag-9-bg: #ede0f8; --tag-9-fg: #531886;
-  --tag-10-bg: #f5e0f8; --tag-10-fg: #781886;
-  --tag-11-bg: #f8e0f3; --tag-11-fg: #861870;
-  --tag-12-bg: #f8e0eb; --tag-12-fg: #86184d;
-  --tag-13-bg: #f8e0e4; --tag-13-fg: #861828;
-  --tag-14-bg: #f8e4e0; --tag-14-fg: #862c18;
-  --tag-15-bg: #f8ece0; --tag-15-fg: #864f18;
+  /* Topic colours. Sixteen steps from the pink to the blue, taken the long way
+     round the wheel — through red, amber, green and teal — so neighbouring
+     topics stay apart. Lightness is solved per hue rather than fixed: a yellow
+     and a blue at the same lightness do not read as the same strength, and a
+     fixed value put the yellows under 4.5:1. */
+  --tag-0-bg: #f8e2e9; --tag-0-fg: #c32253;
+  --tag-1-bg: #f8e2e3; --tag-1-fg: #c3222a;
+  --tag-2-bg: #f8e7e2; --tag-2-fg: #c34422;
+  --tag-3-bg: #f8ece2; --tag-3-fg: #aa5f1e;
+  --tag-4-bg: #f8f2e2; --tag-4-fg: #8e6e19;
+  --tag-5-bg: #f8f8e2; --tag-5-fg: #787615;
+  --tag-6-bg: #f3f8e2; --tag-6-fg: #647b16;
+  --tag-7-bg: #edf8e2; --tag-7-fg: #4c7f16;
+  --tag-8-bg: #e8f8e2; --tag-8-fg: #338317;
+  --tag-9-bg: #e2f8e2; --tag-9-fg: #178417;
+  --tag-10-bg: #e2f8e8; --tag-10-fg: #178433;
+  --tag-11-bg: #e2f8ed; --tag-11-fg: #17834f;
+  --tag-12-bg: #e2f8f3; --tag-12-fg: #178168;
+  --tag-13-bg: #e2f8f8; --tag-13-fg: #177f82;
+  --tag-14-bg: #e2f2f8; --tag-14-fg: #1c7ba0;
+  --tag-15-bg: #e2ecf8; --tag-15-fg: #226dc3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15131a;
-    --surface: #1c1922;
-    --surface-2: #241f2c;
-    --border: #332c3d;
-    --text: #ece8f2;
-    --text-dim: #a9a2b5;
-    --text-faint: #786f85;
-    --accent: #b794f6;
-    --accent-soft: #2a2238;
-    --relevance: #58c893;
-    --impact: #dcad5c;
-    --preprint: #bba0f0;
+    --bg: #15110e;
+    --surface: #1d1814;
+    --surface-2: #272019;
+    --border: #3a302a;
+    --text: #f5e7da;
+    --text-dim: #b5a08f;
+    --text-faint: #83705f;
+    --accent: #6fa7e8;
+    --accent-soft: #1b2a3a;
+    --relevance: #6fa7e8;
+    --impact: #eb84a3;
+    --preprint: #eb84a3;
     --danger: #ef7b6d;
     --shadow: none;
-    --tag-if-bg: #352a17; --tag-if-fg: #e6b969;
-    --tag-preprint-bg: #2b2440; --tag-preprint-fg: #bda6f0;
-    --tag-none-bg: #2a2533; --tag-none-fg: #948ca3;
-    --star: #e3bb62;
-
-    --tag-0-bg: #314721; --tag-0-fg: #baee96;
-    --tag-1-bg: #254721; --tag-1-fg: #9dee96;
-    --tag-2-bg: #21472a; --tag-2-fg: #96eeaa;
-    --tag-3-bg: #214737; --tag-3-fg: #96eec8;
-    --tag-4-bg: #214743; --tag-4-fg: #96eee5;
-    --tag-5-bg: #213f47; --tag-5-fg: #96dbee;
-    --tag-6-bg: #213247; --tag-6-fg: #96bdee;
-    --tag-7-bg: #212647; --tag-7-fg: #96a0ee;
-    --tag-8-bg: #292147; --tag-8-fg: #a796ee;
-    --tag-9-bg: #362147; --tag-9-fg: #c596ee;
-    --tag-10-bg: #422147; --tag-10-fg: #e296ee;
-    --tag-11-bg: #472140; --tag-11-fg: #ee96dc;
-    --tag-12-bg: #472134; --tag-12-fg: #ee96c0;
-    --tag-13-bg: #472127; --tag-13-fg: #ee96a3;
-    --tag-14-bg: #472821; --tag-14-fg: #eea696;
-    --tag-15-bg: #473421; --tag-15-fg: #eec296;
+    --tag-if-bg: #443b22; --tag-if-fg: #dba824;
+    --tag-preprint-bg: #44222c; --tag-preprint-fg: #eb84a3;
+    --tag-none-bg: #272019; --tag-none-fg: #a3917f;
+    --star: #f2567f;
+    --tag-0-bg: #44222c; --tag-0-fg: #eb84a3;
+    --tag-1-bg: #442223; --tag-1-fg: #eb878b;
+    --tag-2-bg: #442922; --tag-2-fg: #e88b72;
+    --tag-3-bg: #443222; --tag-3-fg: #e2914a;
+    --tag-4-bg: #443b22; --tag-4-fg: #dba824;
+    --tag-5-bg: #444422; --tag-5-fg: #dbd724;
+    --tag-6-bg: #3c4422; --tag-6-fg: #b0db24;
+    --tag-7-bg: #334422; --tag-7-fg: #82db24;
+    --tag-8-bg: #2b4422; --tag-8-fg: #53db24;
+    --tag-9-bg: #224422; --tag-9-fg: #24db24;
+    --tag-10-bg: #22442b; --tag-10-fg: #24db53;
+    --tag-11-bg: #224433; --tag-11-fg: #24db82;
+    --tag-12-bg: #22443c; --tag-12-fg: #24dbb0;
+    --tag-13-bg: #224444; --tag-13-fg: #24d7db;
+    --tag-14-bg: #223b44; --tag-14-fg: #36b0de;
+    --tag-15-bg: #223244; --tag-15-fg: #6fa7e8;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #15131a;
-  --surface: #1c1922;
-  --surface-2: #241f2c;
-  --border: #332c3d;
-  --text: #ece8f2;
-  --text-dim: #a9a2b5;
-  --text-faint: #786f85;
-  --accent: #b794f6;
-  --accent-soft: #2a2238;
-  --relevance: #58c893;
-  --impact: #dcad5c;
-  --preprint: #bba0f0;
+  --bg: #15110e;
+  --surface: #1d1814;
+  --surface-2: #272019;
+  --border: #3a302a;
+  --text: #f5e7da;
+  --text-dim: #b5a08f;
+  --text-faint: #83705f;
+  --accent: #6fa7e8;
+  --accent-soft: #1b2a3a;
+  --relevance: #6fa7e8;
+  --impact: #eb84a3;
+  --preprint: #eb84a3;
   --danger: #ef7b6d;
   --shadow: none;
-  --tag-if-bg: #352a17; --tag-if-fg: #e6b969;
-  --tag-preprint-bg: #2b2440; --tag-preprint-fg: #bda6f0;
-  --tag-none-bg: #2a2533; --tag-none-fg: #948ca3;
-  --star: #e3bb62;
-
-  --tag-0-bg: #314721; --tag-0-fg: #baee96;
-  --tag-1-bg: #254721; --tag-1-fg: #9dee96;
-  --tag-2-bg: #21472a; --tag-2-fg: #96eeaa;
-  --tag-3-bg: #214737; --tag-3-fg: #96eec8;
-  --tag-4-bg: #214743; --tag-4-fg: #96eee5;
-  --tag-5-bg: #213f47; --tag-5-fg: #96dbee;
-  --tag-6-bg: #213247; --tag-6-fg: #96bdee;
-  --tag-7-bg: #212647; --tag-7-fg: #96a0ee;
-  --tag-8-bg: #292147; --tag-8-fg: #a796ee;
-  --tag-9-bg: #362147; --tag-9-fg: #c596ee;
-  --tag-10-bg: #422147; --tag-10-fg: #e296ee;
-  --tag-11-bg: #472140; --tag-11-fg: #ee96dc;
-  --tag-12-bg: #472134; --tag-12-fg: #ee96c0;
-  --tag-13-bg: #472127; --tag-13-fg: #ee96a3;
-  --tag-14-bg: #472821; --tag-14-fg: #eea696;
-  --tag-15-bg: #473421; --tag-15-fg: #eec296;
+  --tag-if-bg: #443b22; --tag-if-fg: #dba824;
+  --tag-preprint-bg: #44222c; --tag-preprint-fg: #eb84a3;
+  --tag-none-bg: #272019; --tag-none-fg: #a3917f;
+  --star: #f2567f;
+  --tag-0-bg: #44222c; --tag-0-fg: #eb84a3;
+  --tag-1-bg: #442223; --tag-1-fg: #eb878b;
+  --tag-2-bg: #442922; --tag-2-fg: #e88b72;
+  --tag-3-bg: #443222; --tag-3-fg: #e2914a;
+  --tag-4-bg: #443b22; --tag-4-fg: #dba824;
+  --tag-5-bg: #444422; --tag-5-fg: #dbd724;
+  --tag-6-bg: #3c4422; --tag-6-fg: #b0db24;
+  --tag-7-bg: #334422; --tag-7-fg: #82db24;
+  --tag-8-bg: #2b4422; --tag-8-fg: #53db24;
+  --tag-9-bg: #224422; --tag-9-fg: #24db24;
+  --tag-10-bg: #22442b; --tag-10-fg: #24db53;
+  --tag-11-bg: #224433; --tag-11-fg: #24db82;
+  --tag-12-bg: #22443c; --tag-12-fg: #24dbb0;
+  --tag-13-bg: #224444; --tag-13-fg: #24d7db;
+  --tag-14-bg: #223b44; --tag-14-fg: #36b0de;
+  --tag-15-bg: #223244; --tag-15-fg: #6fa7e8;
 }
 
 * { box-sizing: border-box; }
@@ -212,9 +214,9 @@ input[type="date"]:focus-visible, select:focus-visible, .btn:focus-visible {
 /* The dark-theme accent is a light lavender, so white label text on it would
    be barely readable. The label goes dark instead. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn.primary { color: #17121f; }
+  :root:not([data-theme="light"]) .btn.primary { color: #15110e; }
 }
-:root[data-theme="dark"] .btn.primary { color: #17121f; }
+:root[data-theme="dark"] .btn.primary { color: #15110e; }
 .btn.icon { padding: 8.4px 12px; font-size: 18px; line-height: 1; }
 
 /* ---------------------------------------------------------------- search */

@@ -21,17 +21,17 @@
     line cutting across its own path reads as a mistake at any size.
 
     The wordmark is lowercase, in whatever serif the renderer has, with the o
-    in gold — the same gold as the dot on the top sheet, so the mark and the
+    in pink — the same pink as the dot on the top sheet, so the mark and the
     name share one accent. The o carries it rather than any other letter
     because it is a filled circle at this weight, which echoes that dot
     directly. Lowercase because the name is light, not because it is a
     joke: the spelling is ordinary and the wordmark should not strain.
   -->
 
-  <rect width="1200" height="280" rx="26" fill="#2A1142"/>
-  <path d="M 648 252 C 790 232 930 190 1060 126 C 1110 100 1150 82 1182 72" fill="none" stroke="#8E5BC4" stroke-width="1.6" stroke-dasharray="6 8" opacity="0.7"/>
+  <rect width="1200" height="280" rx="26" fill="#14365C"/>
+  <path d="M 648 252 C 790 232 930 190 1060 126 C 1110 100 1150 82 1182 72" fill="none" stroke="#2873C9" stroke-width="1.6" stroke-dasharray="6 8" opacity="0.7"/>
   <g transform="translate(664,36) scale(1.18)">
-    <g stroke="#8E5BC4" stroke-width="2.2" stroke-linecap="round" fill="none">
+    <g stroke="#2873C9" stroke-width="2.2" stroke-linecap="round" fill="none">
       <line x1="8" y1="152" x2="68" y2="118"/>
       <line x1="68" y1="118" x2="134" y2="134"/>
       <line x1="134" y1="134" x2="198" y2="90"/>
@@ -40,7 +40,7 @@
       <line x1="322" y1="54" x2="384" y2="80"/>
       <line x1="262" y1="104" x2="288" y2="164"/>
     </g>
-    <g fill="#6B4A8F">
+    <g fill="#3F6B9E">
       <circle cx="30" cy="30" r="2"/>
       <circle cx="104" cy="176" r="2"/>
       <circle cx="168" cy="18" r="3"/>
@@ -52,7 +52,7 @@
       <circle cx="316" cy="122" r="2"/>
       <circle cx="130" cy="58" r="2"/>
     </g>
-    <g fill="#FFD166">
+    <g fill="#EB346B">
       <circle cx="8" cy="152" r="2.5"/>
       <circle cx="68" cy="118" r="3.5"/>
       <circle cx="134" cy="134" r="2.0"/>
@@ -62,17 +62,17 @@
       <circle cx="384" cy="80" r="2.5"/>
       <circle cx="288" cy="164" r="1.5"/>
     </g>
-    <g stroke="#FFD166" stroke-width="1.6" stroke-linecap="round"><line x1="308" y1="54" x2="336" y2="54"/><line x1="322" y1="40" x2="322" y2="68"/></g>
+    <g stroke="#EB346B" stroke-width="1.6" stroke-linecap="round"><line x1="308" y1="54" x2="336" y2="54"/><line x1="322" y1="40" x2="322" y2="68"/></g>
   </g>
-  <g fill="#6B4A8F"><circle cx="118" cy="44" r="2"/><circle cx="212" cy="236" r="2.5"/><circle cx="60" cy="244" r="2"/><circle cx="470" cy="40" r="2"/><circle cx="566" cy="232" r="2.5"/></g>
+  <g fill="#3F6B9E"><circle cx="118" cy="44" r="2"/><circle cx="212" cy="236" r="2.5"/><circle cx="60" cy="244" r="2"/><circle cx="470" cy="40" r="2"/><circle cx="566" cy="232" r="2.5"/></g>
   <g transform="translate(48,48) scale(0.17578)">
-    <rect x="322" y="298" width="380" height="428" rx="26" fill="#8E5BC4" transform="rotate(-22 512 512)"/>
-    <rect x="322" y="298" width="380" height="428" rx="26" fill="#C77DFF" transform="rotate(-8 512 512)"/>
+    <rect x="322" y="298" width="380" height="428" rx="26" fill="#2873C9" transform="rotate(-22 512 512)"/>
+    <rect x="322" y="298" width="380" height="428" rx="26" fill="#6FA7E8" transform="rotate(-8 512 512)"/>
     <g transform="rotate(6 512 512)">
-      <rect x="322" y="298" width="380" height="428" rx="26" fill="#F0E4FF"/>
-      <circle cx="512" cy="384" r="42" fill="#FFD166"/>
+      <rect x="322" y="298" width="380" height="428" rx="26" fill="#F5E7DA"/>
+      <circle cx="512" cy="384" r="42" fill="#EB346B"/>
     </g>
   </g>
-  <text x="268" y="146" font-family="Georgia, 'Iowan Old Style', Charter, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="-1" fill="#F0E4FF" text-anchor="start">paperb<tspan fill="#FFD166">o</tspan>y</text>
-  <text x="270" y="184" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#C9A9E8" text-anchor="start">A local literature radar for biological research</text>
+  <text x="268" y="146" font-family="Georgia, 'Iowan Old Style', Charter, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="-1" fill="#F5E7DA" text-anchor="start">paperb<tspan fill="#EB346B">o</tspan>y</text>
+  <text x="270" y="184" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#9DBFE6" text-anchor="start">A local literature radar for biological research</text>
 </svg>
