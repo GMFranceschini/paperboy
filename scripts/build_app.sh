@@ -173,19 +173,6 @@ install_copy() {
     echo "Installed $target"
 }
 
-# Drop any Loki.app left from before 0.2.0. It launches bin/loki, which no
-# longer exists, and it carries the old local.loki.app identifier, so the
-# one-bundle cleanup below cannot see it. Clicking it would do nothing.
-for legacy in "$ROOT/Loki.app" "$HOME/Desktop/Loki.app" "/Applications/Loki.app"; do
-    if [ -d "$legacy" ]; then
-        if rm -rf "$legacy" 2>/dev/null; then
-            echo "Removed the old $legacy"
-        else
-            echo "Could not remove $legacy — drag it to the Trash in Finder." >&2
-        fi
-    fi
-done
-
 installed=0
 for arg in "$@"; do
     case "$arg" in

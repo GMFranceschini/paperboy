@@ -100,7 +100,6 @@ bin/paperboi doctor                   # health check
 # Full documentation
 
 - [Install](#install) — requirements, the installer, doing it by hand
-- [Upgrading from Loki](#upgrading-from-loki) — the 0.2.0 rename, and what it moves
 - [The app](#the-app) — `Paperboi.app`, rebuilding it, why it exits straight away
 - [Daily use](#daily-use) — every command, and the `launchd` schedule
 - [Setting your topics](#setting-your-topics) — how to write prose that matches
@@ -183,43 +182,6 @@ scripts/build_app.sh --desktop  # the double-clickable launcher
 Keep it out of `~/Desktop`, `~/Documents` and `~/Downloads`. macOS privacy
 protection blocks background jobs from reading those, and the daily fetch then
 fails with `Operation not permitted`. `~/Paperboi` is a good home.
-
----
-
-## Upgrading from Loki
-
-Paperboi was called Loki until 0.2.0. The package, the command, the database
-file, the app bundle and the scheduled job all changed name, so an install
-from before the rename needs a reinstall:
-
-```bash
-bin/loki stop                     # or bin/paperboi stop, if you pulled first
-git pull
-scripts/install.sh                # reinstalls the package under its new name
-scripts/install_schedule.sh       # replaces com.loki.daily
-scripts/build_app.sh --desktop    # replaces Loki.app
-```
-
-Your papers, scores and stars come with you. `data/loki.db` is renamed to
-`data/paperboi.db` the first time the new code opens it, along with
-`data/logs/loki.log`. Nothing is deleted: if both names somehow exist, the
-file under the old name is left where it is and never read.
-
-Two things need your hand:
-
-- **Rename the folder before you run those scripts.** `~/Loki` can become
-  `~/Paperboi`, but `install_schedule.sh` and `build_app.sh` write its
-  absolute path into the job and the launcher. Rename first, or run them
-  again afterwards.
-- **`LOKI_*` environment variables are gone.** If your shell profile sets
-  `LOKI_ROOT`, `LOKI_DATA`, `LOKI_PORT` or `LOKI_ALLOWED_HOSTS`, rename them
-  to `PAPERBOI_*`. They are not read under the old names, and a stale
-  `LOKI_DATA` would quietly send Paperboi to a different directory.
-
-`scripts/install_schedule.sh` unloads `com.loki.daily` and
-`scripts/build_app.sh` removes any `Loki.app` in the project folder, on the
-Desktop and in `/Applications`. Both pointed at `bin/loki`, which no longer
-exists.
 
 ---
 

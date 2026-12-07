@@ -16,22 +16,7 @@ PLIST="$HOME/Library/LaunchAgents/${LABEL}.plist"
 TEMPLATE="$ROOT/scripts/com.paperboi.daily.plist.template"
 BACKFILL=3
 
-# The job was called com.loki.daily before 0.2.0. It points at bin/loki, which
-# no longer exists, so leaving it registered means a failed fetch every day.
-LEGACY_LABEL="com.loki.daily"
-LEGACY_PLIST="$HOME/Library/LaunchAgents/${LEGACY_LABEL}.plist"
-
-drop_legacy() {
-    if [ -f "$LEGACY_PLIST" ] || launchctl list "$LEGACY_LABEL" >/dev/null 2>&1; then
-        launchctl bootout "gui/$(id -u)/${LEGACY_LABEL}" 2>/dev/null \
-            || launchctl unload "$LEGACY_PLIST" 2>/dev/null || true
-        rm -f "$LEGACY_PLIST"
-        echo "Removed the old Loki schedule (${LEGACY_LABEL})."
-    fi
-}
-
 uninstall() {
-    drop_legacy
     if [ -f "$PLIST" ]; then
         launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || launchctl unload "$PLIST" 2>/dev/null || true
         rm -f "$PLIST"
@@ -65,7 +50,6 @@ fi
 mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/data/logs"
 
 # Replace an existing job rather than stacking a second one.
-drop_legacy
 launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || true
 
 sed -e "s|__ROOT__|${ROOT}|g" \
