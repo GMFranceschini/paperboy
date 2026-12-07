@@ -174,8 +174,12 @@ jobs:
           run 2>&1 | grep -q 'needs systemd'
           test -z "$(find /tmp/nosd/home -mindepth 1)"
 
+  # Manual only. A hosted macOS runner can sit queued past the limit and get
+  # cancelled, which marks the whole run failed and mails about it, with no
+  # step having run. The launchd path is also what a Mac dev exercises daily.
   macos:
     name: launchd plist
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
