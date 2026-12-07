@@ -136,10 +136,12 @@ jobs:
       - name: Linux without systemd exits early and writes no files
         run: |
           # A PATH holding only what the early exit needs, and no systemctl.
+          # bash goes by absolute path, since it is not on that PATH either.
           mkdir -p /tmp/nosd/bin /tmp/nosd/home
-          ln -s /usr/bin/uname /usr/bin/cat /tmp/nosd/bin/
-          ! env -i PATH=/tmp/nosd/bin HOME=/tmp/nosd/home bash scripts/install_schedule.sh 10 00
-          env -i PATH=/tmp/nosd/bin HOME=/tmp/nosd/home bash scripts/install_schedule.sh 10 00 2>&1 | grep -q 'needs systemd'
+          ln -s /usr/bin/uname /usr/bin/cat /usr/bin/dirname /tmp/nosd/bin/
+          run() { env -i PATH=/tmp/nosd/bin HOME=/tmp/nosd/home /bin/bash scripts/install_schedule.sh 10 00; }
+          ! run
+          run 2>&1 | grep -q 'needs systemd'
           test -z "$(find /tmp/nosd/home -mindepth 1)"
 
   macos:
