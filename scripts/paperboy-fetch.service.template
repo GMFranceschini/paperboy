@@ -1,0 +1,11 @@
+[Unit]
+Description=Paperboy daily literature fetch
+
+[Service]
+Type=oneshot
+WorkingDirectory=__ROOT__
+ExecStart=__ROOT__/bin/paperboy fetch --backfill __BACKFILL__ --log-file
+
+# Stay out of the way of whatever you are doing.
+Nice=10
+IOSchedulingClass=idle

@@ -1,36 +1,88 @@
 #!/bin/bash
-# Install (or reinstall) the daily Paperboy fetch as a launchd job.
+# Install (or reinstall) the daily Paperboy fetch.
 #
 #   scripts/install_schedule.sh            run daily at 07:00
 #   scripts/install_schedule.sh 6 30       run daily at 06:30
 #   scripts/install_schedule.sh --remove   uninstall the job
 #
-# launchd runs the job as you, only while you are logged in. If the Mac is
-# asleep at the scheduled time, launchd runs the job once it wakes.
+# On macOS this is a launchd agent. It runs as you, only while you are logged
+# in. If the Mac is asleep at the scheduled time, launchd runs the job once it
+# wakes.
+#
+# On Linux it is a systemd user timer. It runs as you, only while you are
+# logged in, unless you enable lingering: loginctl enable-linger "$USER".
+# Persistent=true makes systemd run a job it missed while the machine was off.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LABEL="com.paperboy.daily"
-PLIST="$HOME/Library/LaunchAgents/${LABEL}.plist"
-TEMPLATE="$ROOT/scripts/com.paperboy.daily.plist.template"
 BACKFILL=3
 
-uninstall() {
-    if [ -f "$PLIST" ]; then
-        launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || launchctl unload "$PLIST" 2>/dev/null || true
-        rm -f "$PLIST"
-        echo "Removed the daily schedule ($PLIST)."
+# ------------------------------------------------------------ which scheduler
+OS="$(uname -s)"
+case "$OS" in
+    Darwin)
+        SCHEDULER=launchd
+        ;;
+    Linux)
+        if ! command -v systemctl >/dev/null 2>&1; then
+            cat >&2 <<'NOSYSTEMD'
+This script needs systemd on Linux, and systemctl was not found.
+
+Nothing was installed. Schedule the fetch with whatever your system uses, for
+example a cron entry that runs it daily at 07:00:
+
+    0 7 * * * cd /path/to/paperboy && bin/paperboy fetch --backfill 3 --log-file
+NOSYSTEMD
+            exit 1
+        fi
+        SCHEDULER=systemd
+        ;;
+    *)
+        cat >&2 <<NOSCHEDULER
+Paperboy can only install a schedule on macOS (launchd) and Linux (systemd).
+This system reports itself as: $OS
+
+Nothing was installed. Paperboy itself still works here — schedule this
+command daily with whatever your system provides:
+
+    cd $ROOT && bin/paperboy fetch --backfill $BACKFILL --log-file
+NOSCHEDULER
+        exit 1
+        ;;
+esac
+
+# --------------------------------------------------------------------- remove
+uninstall_launchd() {
+    local plist="$HOME/Library/LaunchAgents/${LABEL}.plist"
+    if [ -f "$plist" ]; then
+        launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || launchctl unload "$plist" 2>/dev/null || true
+        rm -f "$plist"
+        echo "Removed the daily schedule ($plist)."
+    else
+        echo "No schedule was installed."
+    fi
+}
+
+uninstall_systemd() {
+    local unit_dir="$HOME/.config/systemd/user"
+    if [ -f "$unit_dir/paperboy-fetch.timer" ]; then
+        systemctl --user disable --now paperboy-fetch.timer 2>/dev/null || true
+        rm -f "$unit_dir/paperboy-fetch.timer" "$unit_dir/paperboy-fetch.service"
+        systemctl --user daemon-reload
+        echo "Removed the daily schedule ($unit_dir/paperboy-fetch.{service,timer})."
     else
         echo "No schedule was installed."
     fi
 }
 
 if [ "${1:-}" = "--remove" ] || [ "${1:-}" = "-r" ]; then
-    uninstall
+    "uninstall_${SCHEDULER}"
     exit 0
 fi
 
+# --------------------------------------------------------------------- checks
 HOUR="${1:-7}"
 MINUTE="${2:-0}"
 
@@ -47,22 +99,62 @@ if [ ! -x "$ROOT/bin/paperboy" ]; then
     exit 1
 fi
 
-mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/data/logs"
+# Strip any leading zero, so 08 is not read as octal, then pad for display.
+HOUR=$((10#$HOUR))
+MINUTE=$((10#$MINUTE))
+HH="$(printf '%02d' "$HOUR")"
+MM="$(printf '%02d' "$MINUTE")"
 
-# Replace an existing job rather than stacking a second one.
-launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || true
+mkdir -p "$ROOT/data/logs"
 
-sed -e "s|__ROOT__|${ROOT}|g" \
-    -e "s|__HOUR__|${HOUR}|g" \
-    -e "s|__MINUTE__|${MINUTE}|g" \
-    -e "s|__BACKFILL__|${BACKFILL}|g" \
-    "$TEMPLATE" > "$PLIST"
+# -------------------------------------------------------------------- install
+install_launchd() {
+    local plist="$HOME/Library/LaunchAgents/${LABEL}.plist"
 
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
+    mkdir -p "$HOME/Library/LaunchAgents"
 
-printf 'Paperboy will fetch every day at %02d:%02d.\n' "$HOUR" "$MINUTE"
-echo
-echo "  Check it:    launchctl list | grep ${LABEL}"
-echo "  Run it now:  launchctl kickstart -p gui/$(id -u)/${LABEL}"
-echo "  Logs:        $ROOT/data/logs/"
-echo "  Remove it:   scripts/install_schedule.sh --remove"
+    # Replace an existing job rather than stacking a second one.
+    launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || true
+
+    sed -e "s|__ROOT__|${ROOT}|g" \
+        -e "s|__HOUR__|${HOUR}|g" \
+        -e "s|__MINUTE__|${MINUTE}|g" \
+        -e "s|__BACKFILL__|${BACKFILL}|g" \
+        "$ROOT/scripts/com.paperboy.daily.plist.template" > "$plist"
+
+    launchctl bootstrap "gui/$(id -u)" "$plist"
+
+    printf 'Paperboy will fetch every day at %s:%s.\n\n' "$HH" "$MM"
+    echo "  Check it:    launchctl list | grep ${LABEL}"
+    echo "  Run it now:  launchctl kickstart -p gui/$(id -u)/${LABEL}"
+    echo "  Logs:        $ROOT/data/logs/"
+    echo "  Remove it:   scripts/install_schedule.sh --remove"
+}
+
+install_systemd() {
+    local unit_dir="$HOME/.config/systemd/user"
+
+    mkdir -p "$unit_dir"
+
+    sed -e "s|__ROOT__|${ROOT}|g" \
+        -e "s|__BACKFILL__|${BACKFILL}|g" \
+        "$ROOT/scripts/paperboy-fetch.service.template" > "$unit_dir/paperboy-fetch.service"
+
+    sed -e "s|__HOUR__|${HH}|g" \
+        -e "s|__MINUTE__|${MM}|g" \
+        "$ROOT/scripts/paperboy-fetch.timer.template" > "$unit_dir/paperboy-fetch.timer"
+
+    systemctl --user daemon-reload
+    systemctl --user enable --now paperboy-fetch.timer
+
+    printf 'Paperboy will fetch every day at %s:%s.\n\n' "$HH" "$MM"
+    echo "  Check it:    systemctl --user list-timers paperboy-fetch.timer"
+    echo "  Run it now:  systemctl --user start --no-block paperboy-fetch.service"
+    echo "  Logs:        $ROOT/data/logs/, or journalctl --user -u paperboy-fetch.service"
+    echo "  Remove it:   scripts/install_schedule.sh --remove"
+    echo
+    echo "The timer only runs while you are logged in. To run it when you are not:"
+    echo "  loginctl enable-linger \"\$USER\""
+}
+
+"install_${SCHEDULER}"

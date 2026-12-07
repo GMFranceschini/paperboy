@@ -338,8 +338,9 @@ def prune(
 def trim_logs(config: Config | None = None) -> int:
     """Halve any log file that has grown past its cap. Returns files trimmed.
 
-    launchd appends to its log for every scheduled run and never rotates, so
-    this keeps the tail rather than letting the file grow without limit.
+    The scheduler appends to its log for every scheduled run and never
+    rotates, so this keeps the tail rather than letting the file grow without
+    limit.
     """
     from .paths import LOG_DIR
 
