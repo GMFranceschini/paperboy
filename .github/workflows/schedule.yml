@@ -5,8 +5,12 @@
 # and that an uninstall leaves nothing behind. They do not touch PubMed.
 name: schedule
 
+# push is limited to main. Without that, a commit on a PR branch matches both
+# push and pull_request and runs the whole workflow twice, which also doubles
+# the failure mail.
 on:
   push:
+    branches: [main]
     paths:
       - 'scripts/install_schedule.sh'
       - 'scripts/*.template'
@@ -17,6 +21,11 @@ on:
       - 'scripts/*.template'
       - '.github/workflows/schedule.yml'
   workflow_dispatch:
+
+# A new push supersedes a run still going for the same branch.
+concurrency:
+  group: schedule-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   linux:
