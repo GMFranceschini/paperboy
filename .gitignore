@@ -1,6 +1,6 @@
 .venv/
 data/
-Paperboi.app/
+Paperboy.app/
 __pycache__/
 *.py[cod]
 .DS_Store

@@ -5,14 +5,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-ROOT = Path(os.environ.get("PAPERBOI_ROOT", Path(__file__).resolve().parent.parent))
+ROOT = Path(os.environ.get("PAPERBOY_ROOT", Path(__file__).resolve().parent.parent))
 
 CONFIG_DIR = ROOT / "config"
 INTERESTS_FILE = CONFIG_DIR / "interests.yaml"
 JOURNALS_FILE = CONFIG_DIR / "journals.json"
 
-DATA_DIR = Path(os.environ.get("PAPERBOI_DATA", ROOT / "data"))
-DB_FILE = DATA_DIR / "paperboi.db"
+DATA_DIR = Path(os.environ.get("PAPERBOY_DATA", ROOT / "data"))
+DB_FILE = DATA_DIR / "paperboy.db"
 PID_FILE = DATA_DIR / "server.pid"
 LOG_DIR = DATA_DIR / "logs"
 CACHE_DIR = DATA_DIR / "cache"

@@ -5,11 +5,11 @@ from datetime import date
 import numpy as np
 import pytest
 
-from paperboi.config import Config, Scoring, Topic
-from paperboi.scoring.embed import HashingEmbedder
-from paperboi.scoring.impact import JournalIndex
-from paperboi.scoring.score import Scorer
-from paperboi.pipeline import BASE_WINDOW_DAYS, windows
+from paperboy.config import Config, Scoring, Topic
+from paperboy.scoring.embed import HashingEmbedder
+from paperboy.scoring.impact import JournalIndex
+from paperboy.scoring.score import Scorer
+from paperboy.pipeline import BASE_WINDOW_DAYS, windows
 
 
 @pytest.fixture

@@ -163,7 +163,7 @@ def _is_excluded(article: ET.Element, title: str) -> bool:
 
 
 def parse_article(pubmed_article: ET.Element) -> dict[str, Any] | None:
-    """Turn one <PubmedArticle> into a Paperboi record, or None to drop it."""
+    """Turn one <PubmedArticle> into a Paperboy record, or None to drop it."""
     citation = pubmed_article.find("MedlineCitation")
     if citation is None:
         return None

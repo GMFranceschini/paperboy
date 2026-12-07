@@ -3,10 +3,10 @@
 import numpy as np
 import pytest
 
-from paperboi.config import Config, Scoring, Topic
-from paperboi.scoring.embed import HashingEmbedder, get_embedder
-from paperboi.scoring.impact import JournalIndex, impact_score, normalise_title
-from paperboi.scoring.score import Scorer, paper_text
+from paperboy.config import Config, Scoring, Topic
+from paperboy.scoring.embed import HashingEmbedder, get_embedder
+from paperboy.scoring.impact import JournalIndex, impact_score, normalise_title
+from paperboy.scoring.score import Scorer, paper_text
 
 
 # ---------------------------------------------------------------- impact

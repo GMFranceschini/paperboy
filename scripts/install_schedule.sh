@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install (or reinstall) the daily Paperboi fetch as a launchd job.
+# Install (or reinstall) the daily Paperboy fetch as a launchd job.
 #
 #   scripts/install_schedule.sh            run daily at 07:00
 #   scripts/install_schedule.sh 6 30       run daily at 06:30
@@ -11,9 +11,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-LABEL="com.paperboi.daily"
+LABEL="com.paperboy.daily"
 PLIST="$HOME/Library/LaunchAgents/${LABEL}.plist"
-TEMPLATE="$ROOT/scripts/com.paperboi.daily.plist.template"
+TEMPLATE="$ROOT/scripts/com.paperboy.daily.plist.template"
 BACKFILL=3
 
 uninstall() {
@@ -42,8 +42,8 @@ if ! [[ "$MINUTE" =~ ^[0-9]+$ ]] || [ "$MINUTE" -gt 59 ]; then
     echo "Minute must be a whole number from 0 to 59. Got: $MINUTE" >&2
     exit 1
 fi
-if [ ! -x "$ROOT/bin/paperboi" ]; then
-    echo "Cannot find an executable at $ROOT/bin/paperboi" >&2
+if [ ! -x "$ROOT/bin/paperboy" ]; then
+    echo "Cannot find an executable at $ROOT/bin/paperboy" >&2
     exit 1
 fi
 
@@ -60,7 +60,7 @@ sed -e "s|__ROOT__|${ROOT}|g" \
 
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 
-printf 'Paperboi will fetch every day at %02d:%02d.\n' "$HOUR" "$MINUTE"
+printf 'Paperboy will fetch every day at %02d:%02d.\n' "$HOUR" "$MINUTE"
 echo
 echo "  Check it:    launchctl list | grep ${LABEL}"
 echo "  Run it now:  launchctl kickstart -p gui/$(id -u)/${LABEL}"

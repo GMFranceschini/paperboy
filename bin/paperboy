@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run Paperboy without activating the virtualenv:  bin/paperboy top week
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+exec "$ROOT/.venv/bin/python" -m paperboy.cli "$@"

@@ -104,7 +104,7 @@ class StorageConfig:
     database grows without limit: about 430 papers a day, near 0.7 GB a year.
     """
 
-    # Days of history to keep. 0 keeps everything, as Paperboi did before.
+    # Days of history to keep. 0 keeps everything, as Paperboy did before.
     # Whatever is set here, pruning never deletes a paper a digest could
     # still show; see pipeline.minimum_retention_days.
     retention_days: int = 60

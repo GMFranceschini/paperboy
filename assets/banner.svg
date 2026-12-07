@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Paperboi — a local literature radar for biological research">
-  <title>Paperboi</title>
-  <desc>The Paperboi stack of sheets and wordmark, beside a star chart: field stars, an asterism and a dashed horizon.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Paperboy — a local literature radar for biological research">
+  <title>Paperboy</title>
+  <desc>The Paperboy stack of sheets and wordmark, beside a star chart: field stars, an asterism and a dashed horizon.</desc>
 
   <!--
     README banner. Source of truth for assets/banner.png, which is what the
@@ -20,10 +20,12 @@
     icon's. The asterism is an open path with one branch and no crossings: a
     line cutting across its own path reads as a mistake at any size.
 
-    The wordmark is lowercase, in whatever serif the renderer has, with the i
+    The wordmark is lowercase, in whatever serif the renderer has, with the o
     in gold — the same gold as the dot on the top sheet, so the mark and the
-    name share one accent. Lowercase because the name is a joke and title
-    case pretends otherwise.
+    name share one accent. The o carries it rather than any other letter
+    because it is a filled circle at this weight, which echoes that dot
+    directly. Lowercase because the name is light, not because it is a
+    joke: the spelling is ordinary and the wordmark should not strain.
   -->
 
   <rect width="1200" height="280" rx="26" fill="#2A1142"/>
@@ -71,6 +73,6 @@
       <circle cx="512" cy="384" r="42" fill="#FFD166"/>
     </g>
   </g>
-  <text x="268" y="146" font-family="Georgia, 'Iowan Old Style', Charter, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="-1" fill="#F0E4FF" text-anchor="start">paperbo<tspan fill="#FFD166">i</tspan></text>
+  <text x="268" y="146" font-family="Georgia, 'Iowan Old Style', Charter, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="-1" fill="#F0E4FF" text-anchor="start">paperb<tspan fill="#FFD166">o</tspan>y</text>
   <text x="270" y="184" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#C9A9E8" text-anchor="start">A local literature radar for biological research</text>
 </svg>

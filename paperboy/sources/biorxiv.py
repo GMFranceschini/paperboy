@@ -1,7 +1,7 @@
 """Fetch preprints from bioRxiv and medRxiv.
 
 Their API has no keyword search: you ask for a date range and get every
-preprint posted in it, 30 at a time behind a cursor. That suits Paperboi, because
+preprint posted in it, 30 at a time behind a cursor. That suits Paperboy, because
 embedding relevance then filters the whole day's output rather than relying on
 keyword queries.
 """

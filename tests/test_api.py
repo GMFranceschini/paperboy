@@ -23,10 +23,10 @@ def client(tmp_path, monkeypatch):
         encoding="utf-8",
     )
 
-    from paperboi import db, server
-    from paperboi.scoring import impact
+    from paperboy import db, server
+    from paperboy.scoring import impact
 
-    monkeypatch.setattr("paperboi.config.INTERESTS_FILE", config_path)
+    monkeypatch.setattr("paperboy.config.INTERESTS_FILE", config_path)
     monkeypatch.setattr(server, "INTERESTS_FILE", config_path)
     monkeypatch.setattr(db, "DB_FILE", tmp_path / "test.db")
     monkeypatch.setattr(impact, "JOURNALS_FILE", tmp_path / "missing.json")
@@ -38,7 +38,7 @@ def client(tmp_path, monkeypatch):
 def seed(client, count=3):
     from datetime import date
 
-    from paperboi import db
+    from paperboy import db
 
     records = [
         {
@@ -155,12 +155,12 @@ def test_coverage_endpoint(client):
 def test_index_page_is_served(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Paperboi" in response.text
+    assert "Paperboy" in response.text
 
 
 # --------------------------------------------------------------- local-only guard
 #
-# Paperboi binds to loopback, which a browser does not treat as a boundary on its
+# Paperboy binds to loopback, which a browser does not treat as a boundary on its
 # own. These cover the two ways an ordinary web page can reach it anyway.
 
 
@@ -186,7 +186,7 @@ def test_a_cross_site_post_is_refused(client):
 def test_the_page_itself_may_post(client, monkeypatch):
     """The UI sends its own Origin on a POST, and must still be served."""
     monkeypatch.setattr(
-        "paperboi.server.fetch_and_rescore",
+        "paperboy.server.fetch_and_rescore",
         lambda **kwargs: {"status": "ok", "fetched": 0, "inserted": 0, "updated": 0},
     )
     response = client.post("/api/fetch", headers={"Origin": "http://127.0.0.1:8713"})
@@ -200,8 +200,8 @@ def test_a_cross_site_get_is_still_served(client):
 
 
 def test_allowed_hosts_can_be_extended(client, monkeypatch):
-    monkeypatch.setenv("PAPERBOI_ALLOWED_HOSTS", "paperboi.lan")
-    assert client.get("/api/health", headers={"Host": "paperboi.lan"}).status_code == 200
+    monkeypatch.setenv("PAPERBOY_ALLOWED_HOSTS", "paperboy.lan")
+    assert client.get("/api/health", headers={"Host": "paperboy.lan"}).status_code == 200
 
 
 # ---------------------------------------------------------------- search

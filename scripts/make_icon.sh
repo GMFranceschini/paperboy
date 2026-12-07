@@ -3,8 +3,8 @@
 #
 #   scripts/make_icon.sh
 #
-# Writes assets/icon.png (1024 px) and assets/paperboi.icns. Run it after editing
-# the SVG, then rerun scripts/build_app.sh so Paperboi.app picks up the new icon.
+# Writes assets/icon.png (1024 px) and assets/paperboy.icns. Run it after editing
+# the SVG, then rerun scripts/build_app.sh so Paperboy.app picks up the new icon.
 #
 # The SVG is the source of truth. Every size is rendered from it directly
 # rather than downscaled from one big PNG, so small sizes stay crisp.
@@ -14,7 +14,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SVG="$ROOT/assets/icon.svg"
 PNG="$ROOT/assets/icon.png"
-ICNS="$ROOT/assets/paperboi.icns"
+ICNS="$ROOT/assets/paperboy.icns"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -48,7 +48,7 @@ render() {  # render <pixels> <output>
     esac
 }
 
-ICONSET="$WORK/paperboi.iconset"
+ICONSET="$WORK/paperboy.iconset"
 mkdir -p "$ICONSET"
 
 # The names and sizes iconutil expects.

@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from paperboi import db
+from paperboy import db
 
 from test_db import make
 

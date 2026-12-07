@@ -4,8 +4,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from paperboi import db
-from paperboi.pipeline import dedupe_against_db, windows
+from paperboy import db
+from paperboy.pipeline import dedupe_against_db, windows
 
 
 @pytest.fixture

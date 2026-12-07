@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.paperboi.daily</string>
+    <string>com.paperboy.daily</string>
 
     <key>ProgramArguments</key>
     <array>
-        <string>__ROOT__/bin/paperboi</string>
+        <string>__ROOT__/bin/paperboy</string>
         <string>fetch</string>
         <string>--backfill</string>
         <string>__BACKFILL__</string>

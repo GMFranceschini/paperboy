@@ -1,9 +1,9 @@
 #!/bin/bash
-# Set Paperboi up from a fresh clone.
+# Set Paperboy up from a fresh clone.
 #
 #   scripts/install.sh              create the environment and check it
 #   scripts/install.sh --schedule   also install the daily 07:00 fetch
-#   scripts/install.sh --app        also build Paperboi.app and put it on the Desktop
+#   scripts/install.sh --app        also build Paperboy.app and put it on the Desktop
 #
 # Safe to rerun: it reuses an existing .venv rather than rebuilding it.
 
@@ -47,13 +47,13 @@ say "Running the test suite"
 
 say "Checking config, model, database and network"
 # The first run downloads the ~30 MB embedding model.
-"$ROOT/bin/paperboi" doctor || true
+"$ROOT/bin/paperboy" doctor || true
 
 # ---------------------------------------------------------------- extras
 for arg in "$@"; do
     case "$arg" in
         --schedule) say "Installing the daily fetch"; "$ROOT/scripts/install_schedule.sh" ;;
-        --app)      say "Building Paperboi.app";          "$ROOT/scripts/build_app.sh" --desktop ;;
+        --app)      say "Building Paperboy.app";          "$ROOT/scripts/build_app.sh" --desktop ;;
     esac
 done
 
@@ -63,8 +63,8 @@ cat <<'DONE'
 
 Fill the database with the last week of papers, then open the UI:
 
-    bin/paperboi fetch --backfill 7
-    bin/paperboi serve          # http://127.0.0.1:8713
+    bin/paperboy fetch --backfill 7
+    bin/paperboy serve          # http://127.0.0.1:8713
 
 Edit config/interests.yaml to describe what you want to read about,
 or press Topics in the web UI.

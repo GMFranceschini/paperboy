@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Approximate journal impact factors for ranking. Matched on journal title or ISO abbreviation, case- and punctuation-insensitive.",
-    "caveat": "These values are APPROXIMATE, hand-curated from recent Journal Citation Reports figures. They are not an authoritative or licensed JCR dataset and they drift year to year. Treat them as a prestige prior, not a precise metric. Edit freely: add a row, change a number, and Paperboi picks it up on the next fetch or server restart.",
+    "caveat": "These values are APPROXIMATE, hand-curated from recent Journal Citation Reports figures. They are not an authoritative or licensed JCR dataset and they drift year to year. Treat them as a prestige prior, not a precise metric. Edit freely: add a row, change a number, and Paperboy picks it up on the next fetch or server restart.",
     "schema": "journals[] = {title, abbrev, impact_factor}; optional 'issn' list per row is also matched if present.",
     "count": 252
   },

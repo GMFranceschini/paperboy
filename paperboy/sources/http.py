@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 
 # Generic client name. No personal detail goes out unless the user explicitly
 # puts a contact email in config/interests.yaml.
-DEFAULT_UA = f"Paperboi-LitRadar/{__version__} (local literature digest; httpx)"
+DEFAULT_UA = f"Paperboy-LitRadar/{__version__} (local literature digest; httpx)"
 
 
 def user_agent(contact_email: str = "") -> str:

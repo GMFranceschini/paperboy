@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Paperboi — a local literature radar for biological research" width="880">
+  <img src="assets/banner.png" alt="Paperboy — a local literature radar for biological research" width="880">
 </p>
 
-# Paperboi
+# Paperboy
 
 A local literature radar for biological research. It fetches new papers every
 day, scores them against your interests, and gives you the top 10 for the day,
@@ -11,7 +11,7 @@ the week and the month.
 Everything runs on your machine. No account, no API key, no data leaves the
 Mac except the queries sent to PubMed and bioRxiv.
 
-> **This repository is AI-coded.** Paperboi was written by Claude Opus 5, directed
+> **This repository is AI-coded.** Paperboy was written by Claude Opus 5, directed
 > and reviewed by its author. Read it before you rely on it.
 
 ---
@@ -36,36 +36,36 @@ Needs **Python 3.12** and, for the app and the daily schedule, **macOS**. About
 150 MB of disk.
 
 ```bash
-git clone https://github.com/GMFranceschini/paperboi.git
-cd paperboi
+git clone https://github.com/GMFranceschini/paperboy.git
+cd paperboy
 scripts/install.sh
 ```
 
 > Keep the folder out of `~/Desktop`, `~/Documents` and `~/Downloads`. macOS
 > blocks background jobs from reading those, and the daily fetch then fails.
-> `~/Paperboi` is a good home.
+> `~/Paperboy` is a good home.
 
 ### 2. Fill the database
 
 It starts empty, so there is nothing to rank until you fetch.
 
 ```bash
-bin/paperboi fetch --backfill 7
+bin/paperboy fetch --backfill 7
 ```
 
 ### 3. Set your topics
 
-**This is the step that decides whether Paperboi is useful to you.** The five
+**This is the step that decides whether Paperboy is useful to you.** The five
 topics in `config/interests.yaml` are an example, not a default worth keeping.
 
 ```bash
-bin/paperboi serve      # then open http://127.0.0.1:8713 and press Topics
+bin/paperboy serve      # then open http://127.0.0.1:8713 and press Topics
 ```
 
 Describe each topic in a sentence or two of plain prose, the way you would to a
 colleague — that text is what abstracts are matched against, and rich wording
 beats keywords. Press **Save & rescore**. If you edit the file by hand instead,
-run `bin/paperboi rescore` afterwards.
+run `bin/paperboy rescore` afterwards.
 
 Full guidance: [Setting your topics](#setting-your-topics).
 
@@ -73,10 +73,10 @@ Full guidance: [Setting your topics](#setting-your-topics).
 
 ```bash
 scripts/install_schedule.sh       # fetch every day at 07:00
-scripts/build_app.sh --desktop    # a double-clickable Paperboi.app
+scripts/build_app.sh --desktop    # a double-clickable Paperboy.app
 ```
 
-Then **double-click `Paperboi.app`** whenever you want to read: it starts the
+Then **double-click `Paperboy.app`** whenever you want to read: it starts the
 server, opens the page and exits, leaving the server running in the background.
 
 ### Day to day
@@ -86,13 +86,13 @@ The page has three digest tabs — **Day**, **Week**, **Month** — plus a
 Press **☆ Save** on a paper to keep it: a saved paper is never pruned.
 
 ```bash
-bin/paperboi serve                    # the web UI
-bin/paperboi top week --limit 20      # or read it in the terminal
-bin/paperboi search "loop extrusion"  # search every stored paper
-bin/paperboi saved                    # the ones you starred
-bin/paperboi status                   # is the server running?
-bin/paperboi stop                     # stop it
-bin/paperboi doctor                   # health check
+bin/paperboy serve                    # the web UI
+bin/paperboy top week --limit 20      # or read it in the terminal
+bin/paperboy search "loop extrusion"  # search every stored paper
+bin/paperboy saved                    # the ones you starred
+bin/paperboy status                   # is the server running?
+bin/paperboy stop                     # stop it
+bin/paperboy doctor                   # health check
 ```
 
 ---
@@ -100,7 +100,8 @@ bin/paperboi doctor                   # health check
 # Full documentation
 
 - [Install](#install) — requirements, the installer, doing it by hand
-- [The app](#the-app) — `Paperboi.app`, rebuilding it, why it exits straight away
+- [Coming from Paperboi](#coming-from-paperboi) — the 0.3.0 rename: move your topics, start fresh
+- [The app](#the-app) — `Paperboy.app`, rebuilding it, why it exits straight away
 - [Daily use](#daily-use) — every command, and the `launchd` schedule
 - [Setting your topics](#setting-your-topics) — how to write prose that matches
 - [How ranking works](#how-ranking-works) — relevance, tags, impact, windows
@@ -122,7 +123,7 @@ bin/paperboi doctor                   # health check
 | | |
 |---|---|
 | **Python 3.12** | Pinned in `.python-version`. 3.13 is not supported yet: `pyproject.toml` caps it. |
-| **macOS** | For `Paperboi.app` and the daily `launchd` schedule. The Python side itself is portable, so `bin/paperboi fetch` and `bin/paperboi serve` work on Linux too; only the two shell scripts are Mac-only. |
+| **macOS** | For `Paperboy.app` and the daily `launchd` schedule. The Python side itself is portable, so `bin/paperboy fetch` and `bin/paperboy serve` work on Linux too; only the two shell scripts are Mac-only. |
 | **~150 MB disk** | 30 MB embedding model, plus the SQLite database. Pruning holds it near 50 MB; see [Keeping the database small](#keeping-the-database-small). |
 | **Network** | Only to reach PubMed and bioRxiv. Everything else is local. |
 
@@ -132,20 +133,20 @@ falls back to `python3.12 -m venv` when uv is absent.
 ### Set it up
 
 ```bash
-git clone https://github.com/GMFranceschini/paperboi.git
-cd paperboi
+git clone https://github.com/GMFranceschini/paperboy.git
+cd paperboy
 scripts/install.sh
 ```
 
 That creates `.venv`, installs the dependencies, runs the test suite and then
-`bin/paperboi doctor`. The first run downloads the embedding model, which is why it
-takes a minute. After that Paperboi works offline apart from the fetching itself.
+`bin/paperboy doctor`. The first run downloads the embedding model, which is why it
+takes a minute. After that Paperboy works offline apart from the fetching itself.
 
 The installer is safe to rerun and takes two optional flags:
 
 ```bash
 scripts/install.sh --schedule   # also install the daily 07:00 fetch
-scripts/install.sh --app        # also build Paperboi.app onto the Desktop
+scripts/install.sh --app        # also build Paperboy.app onto the Desktop
 ```
 
 ### Do it by hand instead
@@ -153,7 +154,7 @@ scripts/install.sh --app        # also build Paperboi.app onto the Desktop
 ```bash
 uv venv --python 3.12 .venv
 uv pip install -e ".[dev]"      # or: .venv/bin/pip install -e ".[dev]"
-bin/paperboi doctor
+bin/paperboy doctor
 ```
 
 ### First run
@@ -161,12 +162,12 @@ bin/paperboi doctor
 The database starts empty, so fill it before expecting a digest:
 
 ```bash
-bin/paperboi fetch --backfill 7     # the last week; 30 also works, it just takes longer
-bin/paperboi top week               # see it in the terminal
-bin/paperboi serve                  # or open http://127.0.0.1:8713
+bin/paperboy fetch --backfill 7     # the last week; 30 also works, it just takes longer
+bin/paperboy top week               # see it in the terminal
+bin/paperboy serve                  # or open http://127.0.0.1:8713
 ```
 
-Then **set your topics** — this is the step that decides whether Paperboi is useful
+Then **set your topics** — this is the step that decides whether Paperboy is useful
 to you. The five shipped in `config/interests.yaml` are an example, not a
 default worth keeping. See [Setting your topics](#setting-your-topics).
 
@@ -181,21 +182,73 @@ scripts/build_app.sh --desktop  # the double-clickable launcher
 
 Keep it out of `~/Desktop`, `~/Documents` and `~/Downloads`. macOS privacy
 protection blocks background jobs from reading those, and the daily fetch then
-fails with `Operation not permitted`. `~/Paperboi` is a good home.
+fails with `Operation not permitted`. `~/Paperboy` is a good home.
+
+---
+
+## Coming from Paperboi
+
+Paperboy was called Paperboi until 0.3.0. The package, the command, the
+database file, the app bundle and the scheduled job all changed name.
+
+**Nothing migrates itself.** No code looks for the old names, and none will be
+added. Treat it as a fresh install that inherits one file.
+
+The file is `config/interests.yaml`. Your topics are the part you wrote and the
+part that decides whether any of this is useful. Everything else — the stored
+papers, the scores, the background vector — is derived, and a week of fetching
+rebuilds it.
+
+```bash
+# 1. Shut the old install down.
+cd ~/Paperboi
+bin/paperboi stop
+scripts/install_schedule.sh --remove
+
+# 2. Clone the new one and carry your topics across.
+git clone https://github.com/GMFranceschini/paperboy.git ~/Paperboy
+cp config/interests.yaml ~/Paperboy/config/interests.yaml
+
+# 3. Set it up.
+cd ~/Paperboy
+scripts/install.sh
+bin/paperboy fetch --backfill 7
+scripts/install_schedule.sh
+scripts/build_app.sh --apps
+```
+
+Three things need your hand afterwards:
+
+- **Trash the old `Paperboi.app`.** macOS protects app bundles, so no script
+  can remove it for you. Find it in `/Applications`, on the Desktop, or in the
+  old project folder, and drag it to the Trash. Left in place it still starts a
+  server on port 8713 from a project that no longer exists.
+- **`PAPERBOI_*` environment variables are gone.** If your shell profile sets
+  `PAPERBOI_ROOT`, `PAPERBOI_DATA`, `PAPERBOI_PORT` or
+  `PAPERBOI_ALLOWED_HOSTS`, rename them to `PAPERBOY_*`. They are not read
+  under the old names, and a stale `PAPERBOI_DATA` points at nothing.
+- **Delete `~/Paperboi` once the new install works.** Keep it until then: it
+  holds the only copy of your old database, and `bin/paperboy stats` is how you
+  confirm you no longer need it.
+
+> **Starred papers do not come across.** There is no export, and the star lives
+> in the database. If you have papers saved, run `bin/paperboi saved` in the old
+> install first and keep the list somewhere, then star them again once the new
+> one has fetched. Check before you delete the old folder.
 
 ---
 
 ## The app
 
-`Paperboi.app` is a thin launcher around `bin/paperboi serve`. Double-clicking it:
+`Paperboy.app` is a thin launcher around `bin/paperboy serve`. Double-clicking it:
 
-1. Opens the page if Paperboi is already running, and does nothing else.
+1. Opens the page if Paperboy is already running, and does nothing else.
 2. Otherwise starts the server detached, then opens your browser once it is up.
 3. Exits immediately either way.
 
 ```bash
-bin/paperboi status    # is the server running?
-bin/paperboi stop      # stop it
+bin/paperboy status    # is the server running?
+bin/paperboy stop      # stop it
 ```
 
 Drag it from `/Applications` to the Dock to keep it there.
@@ -212,7 +265,7 @@ digests stay current even with everything closed.
 
 > **Replacing an installed copy.** macOS protects existing app bundles, and the
 > Desktop on top of that, so the build script cannot overwrite one from a
-> terminal. Drag the old `Paperboi.app` to the Trash in Finder first, then rerun
+> terminal. Drag the old `Paperboy.app` to the Trash in Finder first, then rerun
 > `scripts/build_app.sh --desktop`.
 
 Rebuild or reinstall it with:
@@ -224,11 +277,11 @@ scripts/build_app.sh --apps       # and put a copy in /Applications
 ```
 
 Installing a copy removes the one in the project folder and registers the
-installed one with LaunchServices, so exactly one `Paperboi.app` exists and the
+installed one with LaunchServices, so exactly one `Paperboy.app` exists and the
 launcher can find it. Keep both and macOS has two bundles claiming the same
 identifier, which is enough to make the app disappear from Spotlight.
 
-> **If you move the `~/Paperboi` folder, rerun `scripts/build_app.sh --desktop`.**
+> **If you move the `~/Paperboy` folder, rerun `scripts/build_app.sh --desktop`.**
 > The launcher holds the absolute path to the project, so a moved folder leaves
 > the old app pointing nowhere. It will tell you so in a dialog rather than
 > failing silently.
@@ -239,29 +292,29 @@ since an app launched from Finder has nowhere else to report them.
 ## Daily use
 
 ```bash
-bin/paperboi serve                  # web UI at http://127.0.0.1:8713
-bin/paperboi top day                # today's top 10 in the terminal
-bin/paperboi top week --limit 20    # top 20 for the last 7 days
-bin/paperboi top month --json       # machine-readable
-bin/paperboi fetch                  # fetch now (the schedule does this for you)
-bin/paperboi fetch --backfill 14    # fill in the last two weeks
-bin/paperboi search "loop extrusion"  # full-text search over everything stored
-bin/paperboi search cohesin --order date --limit 5
-bin/paperboi saved                  # the papers you starred
-bin/paperboi status                 # is the server running?
-bin/paperboi stop                   # stop the server
-bin/paperboi prune                  # drop history older than the digests reach
-bin/paperboi stats                  # what is stored
-bin/paperboi doctor                 # health check
+bin/paperboy serve                  # web UI at http://127.0.0.1:8713
+bin/paperboy top day                # today's top 10 in the terminal
+bin/paperboy top week --limit 20    # top 20 for the last 7 days
+bin/paperboy top month --json       # machine-readable
+bin/paperboy fetch                  # fetch now (the schedule does this for you)
+bin/paperboy fetch --backfill 14    # fill in the last two weeks
+bin/paperboy search "loop extrusion"  # full-text search over everything stored
+bin/paperboy search cohesin --order date --limit 5
+bin/paperboy saved                  # the papers you starred
+bin/paperboy status                 # is the server running?
+bin/paperboy stop                   # stop the server
+bin/paperboy prune                  # drop history older than the digests reach
+bin/paperboy stats                  # what is stored
+bin/paperboy doctor                 # health check
 ```
 
 ### The daily schedule
 
-A `launchd` job runs `bin/paperboi fetch` every day at 07:00.
+A `launchd` job runs `bin/paperboy fetch` every day at 07:00.
 
 ```bash
-launchctl list | grep com.paperboi.daily        # is it registered
-launchctl kickstart -p gui/$(id -u)/com.paperboi.daily   # run it right now
+launchctl list | grep com.paperboy.daily        # is it registered
+launchctl kickstart -p gui/$(id -u)/com.paperboy.daily   # run it right now
 tail -f data/logs/launchd.err.log               # watch it work
 scripts/install_schedule.sh 6 30                # move it to 06:30
 scripts/install_schedule.sh --remove            # turn it off
@@ -273,8 +326,8 @@ they appear. Re-seen papers are updated, never duplicated.
 
 > **Keep this folder out of `~/Desktop`, `~/Documents` and `~/Downloads`.**
 > macOS privacy protection blocks background jobs from reading those folders,
-> and the daily fetch fails with `Operation not permitted`. That is why Paperboi
-> lives in `~/Paperboi`.
+> and the daily fetch fails with `Operation not permitted`. That is why Paperboy
+> lives in `~/Paperboy`.
 
 ---
 
@@ -288,7 +341,7 @@ changes are written to `config/interests.yaml` and every stored paper is
 rescored immediately.
 
 **In the file** — edit `config/interests.yaml` directly, then run
-`bin/paperboi rescore`. The UI and the file are the same thing; editing one shows
+`bin/paperboy rescore`. The UI and the file are the same thing; editing one shows
 up in the other. The previous version is kept as `interests.yaml.bak`.
 
 Each topic has four parts:
@@ -322,7 +375,7 @@ prose: "CRISPR, editing, Cas9"
 **ranked**. Keep the query broad. If it is too narrow, good papers never reach
 the scorer.
 
-Preprints work differently: bioRxiv and medRxiv have no keyword search, so Paperboi
+Preprints work differently: bioRxiv and medRxiv have no keyword search, so Paperboy
 downloads everything posted each day and lets relevance do the filtering. New
 topics therefore work on preprints straight away, but only reach PubMed once
 you give them a query and run a fetch.
@@ -342,7 +395,7 @@ Saving rescores what is already stored. To pull in older papers that match a
 new topic, run a backfill:
 
 ```bash
-bin/paperboi fetch --backfill 30
+bin/paperboy fetch --backfill 30
 ```
 
 ---
@@ -371,7 +424,7 @@ The title and abstract are embedded locally with a small static model
 (`model2vec`, 256 dimensions) and compared against your topic prose by cosine
 similarity.
 
-Before comparing, Paperboi subtracts a **background vector**: the mean embedding of
+Before comparing, Paperboy subtracts a **background vector**: the mean embedding of
 recent literature. This matters more than it sounds. Any two life-science
 abstracts are quite similar to each other — they share vocabulary, structure
 and hedging — so without this step a paper on knee surgery scores nearly as
@@ -424,7 +477,7 @@ between a minor and a solid journal matters more than between two famous ones.
 > are not available from any free API, and this is not licensed JCR data. The
 > numbers are approximate and drift year to year. Treat them as a prestige
 > prior, not a measurement. Correct or extend the file freely — add a row, fix
-> a number — then run `bin/paperboi rescore`.
+> a number — then run `bin/paperboy rescore`.
 
 ### What gets thrown away
 
@@ -498,8 +551,8 @@ A later fetch that re-reads the same paper updates its metadata and leaves the
 star alone.
 
 ```bash
-bin/paperboi saved                  # list them, newest save first
-bin/paperboi saved --json           # machine-readable
+bin/paperboy saved                  # list them, newest save first
+bin/paperboy saved --json           # machine-readable
 ```
 
 ### Search everything stored
@@ -515,9 +568,9 @@ A paper too far down to reach a digest is still findable here.
 - Order the results by score, by best text match, or by date.
 
 ```bash
-bin/paperboi search "loop extrusion"
-bin/paperboi search cohesin --order match --limit 5
-bin/paperboi search methylation --saved     # only among your saved papers
+bin/paperboy search "loop extrusion"
+bin/paperboy search cohesin --order match --limit 5
+bin/paperboy search methylation --saved     # only among your saved papers
 ```
 
 The index is SQLite FTS5, stored beside the papers. It holds no second copy of
@@ -528,7 +581,7 @@ time a database that predates it is opened.
 
 ## Keeping the database small
 
-Paperboi stores roughly **430 new papers a day**, about 1.8 MB. A digest only ever
+Paperboy stores roughly **430 new papers a day**, about 1.8 MB. A digest only ever
 reaches back the month window plus its padding — 39 days with the shipped
 settings — so everything older is kept but never shown again. Left alone the
 database would grow by about **0.7 GB a year** and never shrink.
@@ -544,7 +597,7 @@ So a prune runs automatically at the end of every fetch:
 
 ```yaml
 storage:
-  retention_days: 60      # 0 keeps everything, as Paperboi did before
+  retention_days: 60      # 0 keeps everything, as Paperboy did before
   keep_runs: 200
   max_log_bytes: 5000000
   vacuum: true
@@ -556,7 +609,7 @@ limit.
 > **The retention can never cut into a digest.** Whatever `retention_days`
 > says, the cutoff is clamped to the deepest window reach, so a paper the
 > month list could still show is never deleted. Ask for 5 days and you get 39,
-> and Paperboi says so. The headroom above that — 21 days by default — is what
+> and Paperboy says so. The headroom above that — 21 days by default — is what
 > lets you set the **As of** date back a few weeks and still see full lists.
 
 > **Saved papers are never pruned**, however old they get. If you want to keep
@@ -565,14 +618,14 @@ limit.
 Run it yourself at any time:
 
 ```bash
-bin/paperboi prune --dry-run           # report what would go, delete nothing
-bin/paperboi prune                     # prune now
-bin/paperboi prune --older-than 90     # just this once, keep 90 days
+bin/paperboy prune --dry-run           # report what would go, delete nothing
+bin/paperboy prune                     # prune now
+bin/paperboy prune --older-than 90     # just this once, keep 90 days
 ```
 
 To keep everything forever, set `retention_days: 0`. The file will grow
 indefinitely, which is a reasonable choice if you want the archive and have
-the disk; `bin/paperboi stats` will tell you how large it has become.
+the disk; `bin/paperboy stats` will tell you how large it has become.
 
 ---
 
@@ -594,13 +647,13 @@ Everything below is in `config/interests.yaml`.
 | Too many papers show "no clear topic" | Lower `tag_min_sim` (0.20 → 0.15). |
 | Day list is too wide or too narrow | Change `window_padding_days`, which can be set per window. |
 
-After any change: `bin/paperboi rescore` (or **Save & rescore** in the UI).
+After any change: `bin/paperboy rescore` (or **Save & rescore** in the UI).
 
 ---
 
 ## Privacy and network access
 
-Paperboi is a local program. It has no account, no telemetry and no cloud component.
+Paperboy is a local program. It has no account, no telemetry and no cloud component.
 
 **What leaves your Mac.** Only the queries themselves: your PubMed search
 strings go to NCBI, and bioRxiv/medRxiv are asked for each day's postings. Your
@@ -609,26 +662,26 @@ and tagging all run locally — the embedding model is downloaded
 once and then used offline, and no language model is called at any point.
 
 **Your contact details.** `sources.pubmed.contact_email` is blank by default
-and Paperboi sends a generic User-Agent. NCBI asks heavy users for an address so
+and Paperboy sends a generic User-Agent. NCBI asks heavy users for an address so
 they can get in touch; fill it in only if you want to be identifiable to them.
 
-**The server listens on loopback only.** `bin/paperboi serve` binds `127.0.0.1`, so
+**The server listens on loopback only.** `bin/paperboy serve` binds `127.0.0.1`, so
 nothing outside the machine can connect. Loopback alone is not a boundary that
 browsers respect, though, so two further checks are enforced on every request:
 
 - **Host header.** A request addressed to anything but a loopback name is
   refused with `421`. This defeats DNS rebinding, where a name the attacker
-  controls resolves to `127.0.0.1` and their page becomes same-origin with Paperboi.
+  controls resolves to `127.0.0.1` and their page becomes same-origin with Paperboy.
 - **Origin header.** A `POST`, `PUT`, `PATCH` or `DELETE` carrying a foreign
   `Origin` is refused with `403`. A cross-site `POST` needs no preflight, so
   without this any page you had open could trigger a fetch or rewrite your topics.
 
-To reach Paperboi by another name on purpose — a reverse proxy, a container, another
+To reach Paperboy by another name on purpose — a reverse proxy, a container, another
 machine on your LAN — name it explicitly, and remember the API has no
 authentication of its own:
 
 ```bash
-PAPERBOI_ALLOWED_HOSTS=paperboi.lan bin/paperboi serve --host 0.0.0.0
+PAPERBOY_ALLOWED_HOSTS=paperboy.lan bin/paperboy serve --host 0.0.0.0
 ```
 
 **The API is unauthenticated.** That is deliberate and safe while it is bound to
@@ -638,12 +691,12 @@ loopback. Do not expose it to a network you do not trust.
 
 ## Where the data comes from
 
-| Source | What Paperboi asks for | Terms |
+| Source | What Paperboy asks for | Terms |
 |---|---|---|
-| **PubMed** (NCBI E-utilities) | Title, abstract, journal, authors, DOI for records matching your queries | Public domain records. NCBI asks for ≤3 requests/second without an API key, 10 with one; Paperboi rate-limits itself to stay under both. |
+| **PubMed** (NCBI E-utilities) | Title, abstract, journal, authors, DOI for records matching your queries | Public domain records. NCBI asks for ≤3 requests/second without an API key, 10 with one; Paperboy rate-limits itself to stay under both. |
 | **bioRxiv / medRxiv** | Everything posted in the date range | Free API. Preprint abstracts are posted by their authors, usually under a Creative Commons licence. |
 
-Abstracts are stored in your local `data/paperboi.db` and shown to you, which is
+Abstracts are stored in your local `data/paperboy.db` and shown to you, which is
 ordinary personal research use. They stay on your machine: `data/` is
 git-ignored, so cloning or publishing this repository never carries anyone's
 abstracts with it. If you redistribute a database, the abstracts in it are
@@ -666,21 +719,21 @@ geometric shapes, containing no third-party, stock or emoji artwork.
 ## Layout
 
 ```
-~/Paperboi/
-├── Paperboi.app              double-clickable launcher (generated; removed
+~/Paperboy/
+├── Paperboy.app              double-clickable launcher (generated; removed
 │                             once you install a copy, so only one bundle exists)
 ├── assets/                   icon and banner artwork
 ├── assets/icon.svg           the app icon; everything else is generated from it
 ├── assets/banner.svg         the README banner; banner.png is rendered from it
-├── bin/paperboi              the command you run
+├── bin/paperboy              the command you run
 ├── config/
 │   ├── interests.yaml        your topics and all scoring settings
 │   ├── journals.json         journal → impact factor table (editable)
 │   └── background.npy        seed background vector
 ├── data/
-│   ├── paperboi.db           SQLite: every paper and score
+│   ├── paperboy.db           SQLite: every paper and score
 │   └── logs/                 fetch logs, including the scheduled runs
-├── paperboi/                 the Python package
+├── paperboy/                 the Python package
 │   ├── sources/              PubMed and bioRxiv fetchers
 │   ├── scoring/              embeddings, impact lookup, combination
 │   ├── pipeline.py           fetch → score → store
@@ -690,16 +743,16 @@ geometric shapes, containing no third-party, stock or emoji artwork.
 ├── scripts/
 │   ├── install.sh            one-command setup from a fresh clone
 │   ├── install_schedule.sh   the daily launchd job
-│   ├── build_app.sh          builds Paperboi.app
-│   ├── make_icon.sh          rebuilds icon.png and paperboi.icns from icon.svg
+│   ├── build_app.sh          builds Paperboy.app
+│   ├── make_icon.sh          rebuilds icon.png and paperboy.icns from icon.svg
 │   └── svg2png.swift         the fallback SVG rasteriser make_icon.sh uses
-└── tests/                    209 tests: bin/paperboi is not needed, use pytest
+└── tests/                    204 tests: bin/paperboy is not needed, use pytest
 ```
 
 Your data is just a SQLite file. Query it directly whenever you want:
 
 ```bash
-sqlite3 data/paperboi.db \
+sqlite3 data/paperboy.db \
   "SELECT score, journal, title FROM papers ORDER BY score DESC LIMIT 10;"
 ```
 
@@ -726,37 +779,37 @@ sqlite3 data/paperboi.db \
 .venv/bin/python -m pytest tests/ -q
 ```
 
-209 tests, no network needed: the scoring and tagging tests use the offline
+204 tests, no network needed: the scoring and tagging tests use the offline
 hashing embedder and the API tests run against a temporary database.
 
 ---
 
 ## Troubleshooting
 
-**`bin/paperboi doctor`** checks everything below first.
+**`bin/paperboy doctor`** checks everything below first.
 
 | Problem | Cause and fix |
 |---|---|
-| Scheduled fetch fails, `Operation not permitted` | The folder is under `~/Desktop`, `~/Documents` or `~/Downloads`. Move it to `~/Paperboi`, then rerun `scripts/install_schedule.sh`. |
-| `doctor` says it fell back to the hashing embedder | `model2vec` could not load, so matching is lexical and much weaker. Reinstall it, then `bin/paperboi rescore`. |
-| Digest is empty | Nothing fetched yet for that window. Run `bin/paperboi fetch --backfill 7`. |
+| Scheduled fetch fails, `Operation not permitted` | The folder is under `~/Desktop`, `~/Documents` or `~/Downloads`. Move it to `~/Paperboy`, then rerun `scripts/install_schedule.sh`. |
+| `doctor` says it fell back to the hashing embedder | `model2vec` could not load, so matching is lexical and much weaker. Reinstall it, then `bin/paperboy rescore`. |
+| Digest is empty | Nothing fetched yet for that window. Run `bin/paperboy fetch --backfill 7`. |
 | Everything scores near zero | Your topic prose is too short or too far from the corpus. Write fuller descriptions and rescore. |
 | PubMed is slow or rate-limited | Set `NCBI_API_KEY` in your environment. It raises the limit from 3 to 10 requests per second. |
-| Port 8713 is busy | `bin/paperboi serve --port 9000`, or `PAPERBOI_PORT=9000 scripts/build_app.sh --desktop` for the app. |
+| Port 8713 is busy | `bin/paperboy serve --port 9000`, or `PAPERBOY_PORT=9000 scripts/build_app.sh --desktop` for the app. |
 | The app says it cannot find its Python environment | You moved the project folder. Rerun `scripts/build_app.sh --desktop`. |
-| The app seems to do nothing, Finder says "not responding" | An old launcher is stuck. `pkill -f "Paperboi.app/Contents/MacOS/Paperboi"`, then rebuild with `scripts/build_app.sh`. |
+| The app seems to do nothing, Finder says "not responding" | An old launcher is stuck. `pkill -f "Paperboy.app/Contents/MacOS/Paperboy"`, then rebuild with `scripts/build_app.sh`. |
 | The app bounces and quits | Read `data/logs/app.log`. |
 | `build_app.sh` cannot replace an installed app | Trash the old one in Finder, then rerun it. |
 | The Desktop icon looks generic | Finder caches icons. Log out and back in, or rerun the build script. |
-| The app vanished from the launcher, or Spotlight will not find it | Two causes, both handled by rerunning `scripts/build_app.sh --apps`. A major OS update rebuilds the LaunchServices database and can drop an ad-hoc signed app from it, so the build script now re-registers each installed copy. And two bundles sharing the `local.paperboi.app` identifier make Spotlight ambiguous about which is meant, so installing now removes the staging copy from the project folder. If a stale copy is sitting in your Trash, empty it. |
+| The app vanished from the launcher, or Spotlight will not find it | Two causes, both handled by rerunning `scripts/build_app.sh --apps`. A major OS update rebuilds the LaunchServices database and can drop an ad-hoc signed app from it, so the build script now re-registers each installed copy. And two bundles sharing the `local.paperboy.app` identifier make Spotlight ambiguous about which is meant, so installing now removes the staging copy from the project folder. If a stale copy is sitting in your Trash, empty it. |
 
 ---
 
 ## Adding more sources
 
-`paperboi/sources/` holds one module per source. Each exposes a fetch function that
-returns a list of plain dicts with the fields in `paperboi/db.py`. Add a module,
-call it from `run_fetch` in `paperboi/pipeline.py`, and the scoring, storage,
+`paperboy/sources/` holds one module per source. Each exposes a fetch function that
+returns a list of plain dicts with the fields in `paperboy/db.py`. Add a module,
+call it from `run_fetch` in `paperboy/pipeline.py`, and the scoring, storage,
 de-duplication and UI all work unchanged.
 
 ---

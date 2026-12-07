@@ -1,4 +1,4 @@
-/* Paperboi front end. Plain ES modules-free JS: no build step, no dependencies. */
+/* Paperboy front end. Plain ES modules-free JS: no build step, no dependencies. */
 
 "use strict";
 
@@ -67,7 +67,7 @@ function escapeHTML(value) {
 }
 
 function safeURL(value) {
-  // Only ever emit an http(s) link. Paper URLs are built by Paperboi itself, so
+  // Only ever emit an http(s) link. Paper URLs are built by Paperboy itself, so
   // this is belt and braces, but a "javascript:" href would run on click and
   // the cost of refusing one here is nothing.
   try {
@@ -346,7 +346,7 @@ function renderDigest() {
     showEmpty(
       digest.considered
         ? "No papers match the current filters."
-        : "Nothing stored for this window yet. Run <code>bin/paperboi fetch --backfill 7</code> " +
+        : "Nothing stored for this window yet. Run <code>bin/paperboy fetch --backfill 7</code> " +
           "in the project folder, or press <strong>Fetch now</strong>."
     );
     return;
@@ -684,7 +684,7 @@ async function saveTopics() {
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try {
-    localStorage.setItem("paperboi-theme", theme);
+    localStorage.setItem("paperboy-theme", theme);
   } catch {
     /* Private browsing blocks storage; the theme just will not persist. */
   }
@@ -693,7 +693,7 @@ function applyTheme(theme) {
 function initTheme() {
   let saved = "auto";
   try {
-    saved = localStorage.getItem("paperboi-theme") || "auto";
+    saved = localStorage.getItem("paperboy-theme") || "auto";
   } catch {
     /* ignore */
   }
