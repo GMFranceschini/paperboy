@@ -64,7 +64,9 @@ jobs:
           curl -fsS http://127.0.0.1:8713/api/health
           curl -fsS http://127.0.0.1:8713/api/stats | head -c 400; echo
           curl -fsS "http://127.0.0.1:8713/api/digest?window=day" | head -c 200; echo
-          curl -fsS http://127.0.0.1:8713/ | grep -qi "<html" && echo "UI served"
+          curl -fsS http://127.0.0.1:8713/ > /tmp/ui.html
+          grep -qi "<html" /tmp/ui.html
+          echo "UI served"
           bin/paperboy status
           bin/paperboy stop
 

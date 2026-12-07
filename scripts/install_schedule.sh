@@ -107,6 +107,19 @@ MM="$(printf '%02d' "$MINUTE")"
 
 mkdir -p "$ROOT/data/logs"
 
+# Fill a template without sed. A checkout path may hold &, | or \\, which sed
+# reads as syntax: & is the whole match, | is our delimiter. Bash replacement
+# substitutes the value literally.
+render() {
+    local template="$1" root="$2" hour="$3" minute="$4" content
+    content="$(cat "$template")"
+    content="${content//__ROOT__/$root}"
+    content="${content//__HOUR__/$hour}"
+    content="${content//__MINUTE__/$minute}"
+    content="${content//__BACKFILL__/$BACKFILL}"
+    printf '%s\n' "$content"
+}
+
 # -------------------------------------------------------------------- install
 install_launchd() {
     local plist="$HOME/Library/LaunchAgents/${LABEL}.plist"
@@ -116,11 +129,13 @@ install_launchd() {
     # Replace an existing job rather than stacking a second one.
     launchctl bootout "gui/$(id -u)/${LABEL}" 2>/dev/null || true
 
-    sed -e "s|__ROOT__|${ROOT}|g" \
-        -e "s|__HOUR__|${HOUR}|g" \
-        -e "s|__MINUTE__|${MINUTE}|g" \
-        -e "s|__BACKFILL__|${BACKFILL}|g" \
-        "$ROOT/scripts/com.paperboy.daily.plist.template" > "$plist"
+    # The plist is XML, so & < > in the path must be escaped. & goes first.
+    local xml_root="${ROOT//&/&amp;}"
+    xml_root="${xml_root//</&lt;}"
+    xml_root="${xml_root//>/&gt;}"
+
+    render "$ROOT/scripts/com.paperboy.daily.plist.template" \
+        "$xml_root" "$HOUR" "$MINUTE" > "$plist"
 
     launchctl bootstrap "gui/$(id -u)" "$plist"
 
@@ -136,13 +151,14 @@ install_systemd() {
 
     mkdir -p "$unit_dir"
 
-    sed -e "s|__ROOT__|${ROOT}|g" \
-        -e "s|__BACKFILL__|${BACKFILL}|g" \
-        "$ROOT/scripts/paperboy-fetch.service.template" > "$unit_dir/paperboy-fetch.service"
+    # systemd expands % specifiers in unit values, so a literal % is written %%.
+    local unit_root="${ROOT//%/%%}"
 
-    sed -e "s|__HOUR__|${HH}|g" \
-        -e "s|__MINUTE__|${MM}|g" \
-        "$ROOT/scripts/paperboy-fetch.timer.template" > "$unit_dir/paperboy-fetch.timer"
+    render "$ROOT/scripts/paperboy-fetch.service.template" \
+        "$unit_root" "" "" > "$unit_dir/paperboy-fetch.service"
+
+    render "$ROOT/scripts/paperboy-fetch.timer.template" \
+        "" "$HH" "$MM" > "$unit_dir/paperboy-fetch.timer"
 
     systemctl --user daemon-reload
     systemctl --user enable --now paperboy-fetch.timer

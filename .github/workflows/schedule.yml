@@ -107,13 +107,37 @@ jobs:
           scripts/install_schedule.sh 08 05
           grep -qx "OnCalendar=\*-\*-\* 08:05:00" "$HOME/.config/systemd/user/paperboy-fetch.timer"
 
+      - name: A checkout path with &, a space and a % still works
+        run: |
+          HOSTILE="$HOME/R&D 100%host papers"
+          mkdir -p "$HOSTILE"
+          cp -R "$PWD" "$HOSTILE/paperboy"
+          cd "$HOSTILE/paperboy"
+          scripts/install_schedule.sh 9 15
+          UNITS="$HOME/.config/systemd/user"
+          cat "$UNITS/paperboy-fetch.service"
+          # systemd splits ExecStart on unquoted whitespace, and expands %h.
+          grep -qxF "ExecStart=\"$HOSTILE/paperboy/bin/paperboy\" fetch --backfill 3 --log-file" "$UNITS/paperboy-fetch.service"
+          grep -qF "100%%host" "$UNITS/paperboy-fetch.service"
+          systemd-analyze --user verify "$UNITS/paperboy-fetch.service"
+          # The decisive check: systemd resolves it back to the real path.
+          systemctl --user daemon-reload
+          systemctl --user show -p ExecStart --value paperboy-fetch.service
+          systemctl --user show -p ExecStart --value paperboy-fetch.service | grep -qF "$HOSTILE/paperboy/bin/paperboy"
+          systemctl --user start paperboy-fetch.service
+          test "$(systemctl --user show -p ExecMainStatus --value paperboy-fetch.service)" = 0
+          grep -qx "invoked: fetch --backfill 3 --log-file" "$HOSTILE/paperboy/data/logs/stub-ran.txt"
+          scripts/install_schedule.sh --remove
+
       - name: Remove leaves nothing behind
         run: |
           scripts/install_schedule.sh --remove
           UNITS="$HOME/.config/systemd/user"
           test ! -e "$UNITS/paperboy-fetch.timer"
           test ! -e "$UNITS/paperboy-fetch.service"
-          ! systemctl --user is-enabled paperboy-fetch.timer 2>/dev/null
+          if systemctl --user is-enabled paperboy-fetch.timer 2>/dev/null; then
+              echo "the timer is still enabled after --remove" >&2; exit 1
+          fi
           # Removing a schedule that is not installed is not an error.
           scripts/install_schedule.sh --remove | grep -q "No schedule was installed"
           # A half-installed state is still cleaned up, not reported as absent.
@@ -121,11 +145,17 @@ jobs:
           scripts/install_schedule.sh --remove | grep -q "Removed the daily schedule"
           test ! -e "$UNITS/paperboy-fetch.service"
 
+      # `! cmd` is exempt from set -e, so a negative assertion written that way
+      # can never fail the step. Each one needs an explicit branch.
       - name: Bad arguments are rejected
         run: |
-          ! scripts/install_schedule.sh 25 00
-          ! scripts/install_schedule.sh 6 99
-          ! scripts/install_schedule.sh noon
+          refute() {
+              if "$@"; then echo "expected a failure from: $*" >&2; exit 1; fi
+          }
+          refute scripts/install_schedule.sh 25 00
+          refute scripts/install_schedule.sh 6 99
+          refute scripts/install_schedule.sh noon
+          refute scripts/install_schedule.sh -1 00
 
   guards:
     name: unsupported systems install nothing
@@ -140,7 +170,9 @@ jobs:
           mkdir -p /tmp/fake/bin /tmp/fake/home
           printf '#!/bin/sh\necho FreeBSD\n' > /tmp/fake/bin/uname
           chmod +x /tmp/fake/bin/uname
-          ! PATH=/tmp/fake/bin:$PATH HOME=/tmp/fake/home scripts/install_schedule.sh 10 00
+          if PATH=/tmp/fake/bin:$PATH HOME=/tmp/fake/home scripts/install_schedule.sh 10 00; then
+              echo "an unknown OS should have failed" >&2; exit 1
+          fi
           PATH=/tmp/fake/bin:$PATH HOME=/tmp/fake/home scripts/install_schedule.sh 10 00 2>&1 | grep -q 'Nothing was installed'
           test -z "$(find /tmp/fake/home -mindepth 1)"
 
@@ -151,7 +183,7 @@ jobs:
           mkdir -p /tmp/nosd/bin /tmp/nosd/home
           ln -s /usr/bin/uname /usr/bin/cat /usr/bin/dirname /tmp/nosd/bin/
           run() { env -i PATH=/tmp/nosd/bin HOME=/tmp/nosd/home /bin/bash scripts/install_schedule.sh 10 00; }
-          ! run
+          if run; then echo "a systemd-less Linux should have failed" >&2; exit 1; fi
           run 2>&1 | grep -q 'needs systemd'
           test -z "$(find /tmp/nosd/home -mindepth 1)"
 
@@ -176,3 +208,13 @@ jobs:
           test "$(plutil -extract StartCalendarInterval.Hour raw "$PLIST")" = 8
           test "$(plutil -extract StartCalendarInterval.Minute raw "$PLIST")" = 5
           test "$(plutil -extract WorkingDirectory raw "$PLIST")" = "$PWD"
+
+          # The plist is XML, so & in a checkout path must be escaped or the
+          # file will not parse. plutil -lint is the check that catches it.
+          HOSTILE="$HOME/R&D <papers>"
+          mkdir -p "$HOSTILE"
+          cp -R "$PWD" "$HOSTILE/paperboy"
+          cd "$HOSTILE/paperboy"
+          PATH=/tmp/stub/bin:$PATH HOME=/tmp/stub/home scripts/install_schedule.sh 8 05
+          plutil -lint "$PLIST"
+          test "$(plutil -extract WorkingDirectory raw "$PLIST")" = "$HOSTILE/paperboy"
