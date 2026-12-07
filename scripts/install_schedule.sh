@@ -107,16 +107,31 @@ MM="$(printf '%02d' "$MINUTE")"
 
 mkdir -p "$ROOT/data/logs"
 
-# Fill a template without sed. A checkout path may hold &, | or \\, which sed
-# reads as syntax: & is the whole match, | is our delimiter. Bash replacement
-# substitutes the value literally.
+# Fill a template, substituting literally.
+#
+# Neither sed nor bash replacement is safe here, because a checkout path can
+# hold characters they read as syntax. Both sed's s|a|b| and, since bash 5.2,
+# the replacement in ${var//pat/rep} treat an unquoted & as the text that
+# matched, so /home/alice/R&D/paperboy rendered as /home/alice/R__ROOT__D.
+# A | in the path also ended sed's command early.
+#
+# Prefix and suffix removal has no such rule, so build the string by hand.
+replace_all() {
+    local haystack="$1" token="$2" value="$3" out=""
+    while [[ "$haystack" == *"$token"* ]]; do
+        out+="${haystack%%"$token"*}$value"
+        haystack="${haystack#*"$token"}"
+    done
+    printf '%s' "$out$haystack"
+}
+
 render() {
     local template="$1" root="$2" hour="$3" minute="$4" content
     content="$(cat "$template")"
-    content="${content//__ROOT__/$root}"
-    content="${content//__HOUR__/$hour}"
-    content="${content//__MINUTE__/$minute}"
-    content="${content//__BACKFILL__/$BACKFILL}"
+    content="$(replace_all "$content" __ROOT__ "$root")"
+    content="$(replace_all "$content" __HOUR__ "$hour")"
+    content="$(replace_all "$content" __MINUTE__ "$minute")"
+    content="$(replace_all "$content" __BACKFILL__ "$BACKFILL")"
     printf '%s\n' "$content"
 }
 
