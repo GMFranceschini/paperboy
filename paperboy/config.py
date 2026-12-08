@@ -1,14 +1,23 @@
-"""Load and validate config/interests.yaml."""
+"""Load and validate the live interests config."""
 
 from __future__ import annotations
 
+import logging
 import os
+import shutil
 from dataclasses import dataclass, field
 from typing import Any
 
 import yaml
 
-from .paths import INTERESTS_FILE
+from .paths import (
+    INTERESTS_EXAMPLE,
+    INTERESTS_FILE,
+    LEGACY_INTERESTS_FILE,
+    ensure_dirs,
+)
+
+log = logging.getLogger(__name__)
 
 
 class ConfigError(Exception):
@@ -218,7 +227,68 @@ def _build(cls, raw: dict[str, Any]):
     return cls(**kwargs)
 
 
+def migrate_config() -> str | None:
+    """Make sure a live config exists at INTERESTS_FILE.
+
+    Returns a line describing what it did, or None when nothing was needed.
+    Cheap to call repeatedly: an existing live config returns immediately.
+
+    Paperboy used to read and write `config/interests.yaml`, which is tracked
+    by git. Two things followed from that. Every topic edit showed up as a
+    tracked change, so a personal interest profile became repository noise.
+    And any upstream edit to the shipped file aborted the next `git pull`,
+    because git refuses to overwrite local changes it did not expect.
+
+    The live config therefore moves to `data/`, which is ignored. On the first
+    run after the upgrade:
+
+      1. An existing `config/interests.yaml` is copied across, so the topics
+         someone wrote carry over untouched.
+      2. The tracked file is restored to the shipped example. The example is
+         byte-identical to the committed copy, so this leaves the clone clean
+         — which is what lets a later release delete that path without
+         blocking anyone's pull.
+
+    A fresh clone has nothing to carry over and is seeded from the example.
+    """
+    if INTERESTS_FILE.exists():
+        return None
+
+    ensure_dirs()
+
+    example = INTERESTS_EXAMPLE.read_bytes() if INTERESTS_EXAMPLE.exists() else None
+    legacy = (
+        LEGACY_INTERESTS_FILE.read_bytes() if LEGACY_INTERESTS_FILE.exists() else None
+    )
+
+    # A legacy file still byte-identical to the example is just the shipped
+    # copy, carrying nothing of anyone's own. Only a file that differs from it
+    # holds settings worth moving, and only that case is worth announcing.
+    if legacy is not None and legacy != example:
+        INTERESTS_FILE.write_bytes(legacy)
+        note = f"Moved your config to {INTERESTS_FILE}"
+        if example is not None:
+            # Putting the tracked file back as shipped leaves the clone clean,
+            # which is what lets a later release drop that path without
+            # blocking a pull. Their own settings are already safe above.
+            LEGACY_INTERESTS_FILE.write_bytes(example)
+            note += f", and reset {LEGACY_INTERESTS_FILE} to the shipped example"
+        log.warning("%s", note)
+        return note
+
+    seed = example if example is not None else legacy
+    if seed is not None:
+        INTERESTS_FILE.write_bytes(seed)
+        note = f"Started a config at {INTERESTS_FILE}"
+        log.info("%s", note)
+        return note
+
+    return None
+
+
 def load_config(path=None) -> Config:
+    if path is None:
+        migrate_config()
     path = path or INTERESTS_FILE
     if not path.exists():
         raise ConfigError(f"No config file at {path}")
@@ -404,6 +474,8 @@ def save_topics(
     from ruamel.yaml import YAML
     from ruamel.yaml.scalarstring import LiteralScalarString
 
+    if path is None:
+        migrate_config()
     path = path or INTERESTS_FILE
     cleaned = validate_topic_payload(items)
     balance = validate_weights(weights)
@@ -456,8 +528,6 @@ def save_topics(
         raise ConfigError(f"The new topics did not validate, so nothing was changed: {exc}") from exc
 
     if path.exists():
-        import shutil
-
         shutil.copy2(path, path.with_suffix(path.suffix + ".bak"))
     temp.replace(path)
     return cleaned
