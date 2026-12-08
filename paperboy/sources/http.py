@@ -48,6 +48,22 @@ def build_client(contact_email: str = "", timeout: float = 45.0) -> httpx.Client
     )
 
 
+def _reason(exc: Exception) -> str:
+    """A log-safe description of a failed request.
+
+    httpx builds the message of an HTTPStatusError out of the full URL, query
+    string and all, and an NCBI API key travels in that query string. Logging
+    the exception verbatim therefore writes the key into data/logs. Only the
+    status code is taken from it, which carries the same diagnostic weight.
+
+    The bare `url` is safe to log beside this: query parameters are passed to
+    httpx separately and never appear in it.
+    """
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code}"
+    return f"{type(exc).__name__}: {exc}"
+
+
 def get_with_retry(
     client: httpx.Client,
     url: str,
@@ -70,9 +86,13 @@ def get_with_retry(
             return resp
         except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as exc:
             if attempt == attempts:
-                log.error("GET %s failed after %d attempts: %s", url, attempts, exc)
+                log.error(
+                    "GET %s failed after %d attempts: %s", url, attempts, _reason(exc)
+                )
                 return None
             delay = backoff ** attempt
-            log.warning("GET %s failed (%s); retrying in %.0fs", url, exc, delay)
+            log.warning(
+                "GET %s failed (%s); retrying in %.0fs", url, _reason(exc), delay
+            )
             time.sleep(delay)
     return None

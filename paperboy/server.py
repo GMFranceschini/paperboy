@@ -33,7 +33,7 @@ WINDOWS = ("day", "week", "month")
 #                   and /api/topics change state, which is enough.
 #
 # Rejecting requests that do not address a loopback name closes the first;
-# rejecting an unsafe method carrying a foreign Origin closes the second.
+# rejecting an unsafe method whose Origin is foreign or absent closes the second.
 LOOPBACK_NAMES = frozenset({"127.0.0.1", "localhost", "::1", ""})
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
@@ -88,8 +88,18 @@ async def only_from_this_machine(request, call_next):
         )
 
     if request.method in UNSAFE_METHODS:
+        # A missing Origin is refused as well. Fetch requires the header on
+        # every request whose method is not GET nor HEAD, same-origin ones
+        # included, so the UI's own fetch() calls always carry it and nothing
+        # legitimate lands here. Whether some particular browser request type
+        # omits it does not matter: refusing the absent case costs the UI
+        # nothing and closes the whole class rather than the cases we can name.
+        #
+        # The cost falls on non-browser callers. curl and ad-hoc scripts send
+        # no Origin, so an unsafe request from one is now refused; the CLI is
+        # unaffected because it works on the database directly, never over HTTP.
         origin = request.headers.get("origin")
-        if origin is not None and _hostname(origin) not in allowed:
+        if origin is None or _hostname(origin) not in allowed:
             log.warning("Refused a %s from origin %r", request.method, origin)
             return JSONResponse(
                 status_code=403,

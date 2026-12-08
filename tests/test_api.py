@@ -31,7 +31,15 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_FILE", tmp_path / "test.db")
     monkeypatch.setattr(impact, "JOURNALS_FILE", tmp_path / "missing.json")
 
-    with TestClient(server.app, base_url="http://127.0.0.1:8713") as test_client:
+    # A browser sets Origin on every request whose method is not GET or HEAD,
+    # same-origin ones included, and the server now requires it on an unsafe
+    # method. The client therefore sends one by default, as the page does. A
+    # test that is about the header passes its own and overrides this.
+    with TestClient(
+        server.app,
+        base_url="http://127.0.0.1:8713",
+        headers={"Origin": "http://127.0.0.1:8713"},
+    ) as test_client:
         yield test_client
 
 
@@ -191,6 +199,20 @@ def test_the_page_itself_may_post(client, monkeypatch):
     )
     response = client.post("/api/fetch", headers={"Origin": "http://127.0.0.1:8713"})
     assert response.status_code == 200
+
+
+def test_an_unsafe_request_without_an_origin_is_refused(client):
+    """No Origin at all must be refused, not waved through.
+
+    Fetch mandates the header on any method that is not GET nor HEAD, so the
+    UI always sends one and nothing legitimate reaches this path. Refusing the
+    absent case closes the class without having to enumerate which callers
+    omit it.
+    """
+    del client.headers["origin"]          # send none at all, as `<a ping>` does
+    response = client.post("/api/fetch")
+    assert response.status_code == 403
+    assert "Cross-site" in response.json()["detail"]
 
 
 def test_a_cross_site_get_is_still_served(client):
