@@ -305,3 +305,117 @@ def test_saving_weights_keeps_the_comments_and_the_rest(tmp_path):
     assert after.scoring.padding_by_window == before.scoring.padding_by_window
     assert after.storage.retention_days == before.storage.retention_days
     assert "# Final score = relevance_weight" in path.read_text()
+
+
+# ------------------------------------------------- moving the live config
+
+
+@pytest.fixture
+def layout(tmp_path, monkeypatch):
+    """A clone-shaped layout, with the three config paths pointed into it."""
+    config_dir = tmp_path / "config"
+    data_dir = tmp_path / "data"
+    config_dir.mkdir()
+
+    paths = {
+        "INTERESTS_FILE": data_dir / "interests.yaml",
+        "INTERESTS_EXAMPLE": config_dir / "interests.example.yaml",
+        "LEGACY_INTERESTS_FILE": config_dir / "interests.yaml",
+    }
+    for name, value in paths.items():
+        monkeypatch.setattr(f"paperboy.config.{name}", value)
+    monkeypatch.setattr("paperboy.paths.DATA_DIR", data_dir)
+    monkeypatch.setattr("paperboy.paths.LOG_DIR", data_dir / "logs")
+    monkeypatch.setattr("paperboy.paths.CACHE_DIR", data_dir / "cache")
+    return type("Layout", (), paths)
+
+
+def _document(topic_name):
+    return yaml.safe_dump(
+        {
+            "topics": [
+                {"name": topic_name, "weight": 1.0, "prose": GOOD_PROSE, "pubmed": ""}
+            ]
+        }
+    )
+
+
+def test_a_fresh_clone_is_seeded_from_the_example(layout):
+    from paperboy.config import migrate_config
+
+    layout.INTERESTS_EXAMPLE.write_text(_document("Shipped"))
+
+    assert migrate_config() is not None
+    assert layout.INTERESTS_FILE.exists()
+    assert load_config().topics[0].name == "Shipped"
+
+
+def test_an_edited_legacy_config_is_carried_across(layout):
+    """The point of the move: nobody loses the topics they wrote."""
+    from paperboy.config import migrate_config
+
+    layout.INTERESTS_EXAMPLE.write_text(_document("Shipped"))
+    layout.LEGACY_INTERESTS_FILE.write_text(_document("Mine"))
+
+    migrate_config()
+
+    assert load_config().topics[0].name == "Mine"
+
+
+def test_the_legacy_file_is_reset_so_the_clone_stays_clean(layout):
+    """Resetting the tracked copy is what lets a later release drop it.
+
+    Git refuses to delete a file that carries local changes, so a clone left
+    dirty here would block the next pull instead of updating quietly.
+    """
+    from paperboy.config import migrate_config
+
+    shipped = _document("Shipped")
+    layout.INTERESTS_EXAMPLE.write_text(shipped)
+    layout.LEGACY_INTERESTS_FILE.write_text(_document("Mine"))
+
+    migrate_config()
+
+    assert layout.LEGACY_INTERESTS_FILE.read_text() == shipped
+
+
+def test_an_untouched_legacy_config_is_not_announced_as_a_move(layout):
+    """A legacy file matching the example holds nothing of the user's own."""
+    from paperboy.config import migrate_config
+
+    shipped = _document("Shipped")
+    layout.INTERESTS_EXAMPLE.write_text(shipped)
+    layout.LEGACY_INTERESTS_FILE.write_text(shipped)
+
+    assert "Moved" not in (migrate_config() or "")
+
+
+def test_migration_runs_once_and_never_clobbers(layout):
+    """A second run must leave later edits to the live config alone."""
+    from paperboy.config import migrate_config
+
+    layout.INTERESTS_EXAMPLE.write_text(_document("Shipped"))
+    migrate_config()
+    layout.INTERESTS_FILE.write_text(_document("Edited later"))
+
+    assert migrate_config() is None
+    assert load_config().topics[0].name == "Edited later"
+
+
+def test_nothing_to_migrate_is_not_an_error(layout):
+    from paperboy.config import migrate_config
+
+    assert migrate_config() is None
+    with pytest.raises(ConfigError):
+        load_config()
+
+
+def test_saving_topics_reaches_the_live_path(layout):
+    """The Topics dialog must write where load_config reads."""
+    layout.INTERESTS_EXAMPLE.write_text(_document("Shipped"))
+
+    save_topics([{"name": "Saved", "weight": 1.0, "prose": GOOD_PROSE, "pubmed": ""}])
+
+    assert layout.INTERESTS_FILE.exists()
+    assert load_config().topics[0].name == "Saved"
+    assert not layout.LEGACY_INTERESTS_FILE.exists()
