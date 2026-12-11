@@ -575,6 +575,21 @@ Retractions, errata, corrigenda, editorials, comments and similar notices are
 dropped at parse time. They carry a journal's full prestige but no science, so
 a retraction notice in a high-impact journal would otherwise outrank real work.
 
+Journal front matter goes the same way: News & Views, commentaries,
+correspondence and book reviews. PubMed types most of these as plain journal
+articles, so the publication type cannot be used. What gives them away is that
+PubMed holds no abstract for them, while a research paper always has one. Any
+PubMed record without an abstract is therefore dropped.
+
+The abstract is also the text relevance is measured on, so a paper without one
+is ranked on its journal alone. That is how a one-page News & Views in a strong
+journal used to reach the top of a digest.
+
+Only an entirely missing abstract counts. A short abstract is kept: a Cell
+Press Preview does carry two or three sentences about someone else's paper, but
+so do some genuine short reports, and an uncertain case is better kept than
+lost.
+
 ### The digest windows
 
 Each window **ends at the reference date** and reaches `window_padding_days`

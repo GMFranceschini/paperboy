@@ -84,9 +84,19 @@ def test_article_without_a_pmid_is_dropped():
     assert parse_article(ET.fromstring(xml)) is None
 
 
-def test_missing_abstract_becomes_none():
+def test_an_article_without_an_abstract_is_dropped():
+    """News & Views and commentaries are typed as a plain Journal Article.
+    The missing abstract is what catches them."""
     xml = ARTICLE_XML[: ARTICLE_XML.index("<Abstract>")] + ARTICLE_XML[ARTICLE_XML.index("</Abstract>") + 11 :]
-    assert parse_article(ET.fromstring(xml))["abstract"] is None
+    assert parse_article(ET.fromstring(xml)) is None
+
+
+def test_a_short_abstract_is_kept():
+    """A short abstract is no evidence of front matter, so it stays."""
+    xml = ARTICLE_XML[: ARTICLE_XML.index("<Abstract>")] + (
+        "<Abstract><AbstractText>We report one short result.</AbstractText></Abstract>"
+    ) + ARTICLE_XML[ARTICLE_XML.index("</Abstract>") + 11 :]
+    assert parse_article(ET.fromstring(xml))["abstract"] == "We report one short result."
 
 
 def test_medline_date_falls_back_to_january():
@@ -121,6 +131,8 @@ def make_article(types=("Journal Article",), title="A real paper"):
         # A real paper whose title merely starts with a similar word.
         (("Journal Article",), "Correcting gene expression with CRISPR", False),
         (("Journal Article",), "Retinal organoids model disease", False),
+        (("Introductory Journal Article",), "Chromatin in focus", True),
+        (("Interview",), "A conversation with a geneticist", True),
     ],
 )
 def test_notices_are_excluded_but_real_papers_are_not(types, title, excluded):

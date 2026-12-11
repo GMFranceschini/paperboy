@@ -528,6 +528,15 @@ main { max-width: 1128px; margin: 0 auto; padding: 26.4px 28.8px 48px; }
   font-variant-numeric: tabular-nums;
 }
 
+.colophon { margin: 10.8px 0 0; color: var(--text-faint); }
+.colophon a {
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-underline-offset: 2.4px;
+  text-decoration-color: var(--border);
+}
+.colophon a:hover { color: var(--accent); text-decoration-color: currentColor; }
+
 .how { margin-top: 7.2px; }
 .how summary { cursor: pointer; color: var(--text-dim); font-weight: 550; }
 .how-body { padding: 9.6px 0 0; color: var(--text-dim); line-height: 1.65; max-width: 70ch; }

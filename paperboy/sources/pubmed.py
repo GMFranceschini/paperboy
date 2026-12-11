@@ -45,6 +45,16 @@ EXCLUDED_PUB_TYPES = frozenset(
         "Obituary",
         "Expression of Concern",
         "Corrected and Republished Article",
+        # Front matter: journal commentary and similar pieces about research
+        # rather than research itself.
+        "Introductory Journal Article",
+        "Address",
+        "Interview",
+        "Personal Narrative",
+        "Portrait",
+        "Bibliography",
+        "Autobiography",
+        "Festschrift",
     )
 )
 
@@ -187,6 +197,22 @@ def parse_article(pubmed_article: ET.Element) -> dict[str, Any] | None:
     if not discovery:
         return None
 
+    abstract = _abstract(article) or None
+    if not abstract:
+        # News & Views, commentaries and correspondence are typed as a plain
+        # "Journal Article", so the type list above does not catch them. What
+        # catches them is the missing abstract: NLM stores none for journal
+        # front matter, while a research paper on PubMed carries one. The
+        # abstract is also the text relevance is measured on, so a paper
+        # without one is ranked on its journal alone - which is how a one-page
+        # News & Views in a strong journal reached the top of a digest.
+        #
+        # Only an entirely absent abstract counts. A short one is no evidence:
+        # a Cell Press Preview does carry two or three sentences, but so do
+        # some genuine short papers, and an uncertain case is kept.
+        log.debug("Dropping PMID %s: no abstract (journal front matter)", pmid)
+        return None
+
     kept_authors, author_count = trim_authors(_authors(article))
 
     return {
@@ -194,7 +220,7 @@ def parse_article(pubmed_article: ET.Element) -> dict[str, Any] | None:
         "ext_id": pmid,
         "doi": _doi(pubmed_article),
         "title": title,
-        "abstract": _abstract(article) or None,
+        "abstract": abstract,
         "journal": _text(journal.find("Title")) if journal is not None else None,
         "journal_abbrev": _text(journal.find("ISOAbbreviation")) if journal is not None else None,
         "issn": _text(journal.find("ISSN")) if journal is not None else None,
