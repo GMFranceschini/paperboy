@@ -681,8 +681,11 @@ Scientific Reports is Nature Portfolio, not MDPI, and at IF 3.8 it clears a
 floor of 3 comfortably — so the exclusion is what removes it, not the floor.
 
 **National journals** are handled by `title_terms`, a whole-word rule for
-families too numerous to list: `chinese`, `iranian`, `turkish`, `german` and
-about 130 more nationality adjectives.
+families too numerous to list. 239 terms: the nationality adjectives
+(`chinese`, `iranian`, `turkish`, `german`) and the country nouns (`china`,
+`iran`, `india`, `oman`) alike. The nouns are not redundant — *Science China
+Life Sciences* and the *Journal of Obstetrics and Gynaecology of India* are
+national journals that no adjective would catch.
 
 The rule reads the **main title only**, which is the whole trick. NLM pads a
 journal title with two things a word match would misread:
@@ -693,7 +696,9 @@ journal title with two things a word match would misread:
 | `Modern Pathology : ... United States and Canadian Academy of Pathology` | A society with Canadian members owns it. |
 
 So anything in brackets goes, everything after `" : "` goes, and what is left
-is the journal's own name. Transliterated titles carry their English name after
+is the journal's own name. Stripping the brackets is also what makes matching
+a bare country noun safe: `germany` never reaches the word test for *Advanced
+Science*, because it sits in the place of publication. Transliterated titles carry their English name after
 an `=`, and each alternate is tested, which is what catches
 `Zhonghua bing li xue za zhi = Chinese Journal of Pathology`. Matching is on
 whole words, so `indian` never fires on `Indiana`.
@@ -706,13 +711,18 @@ Deliberately **not** terms:
 - `asian` and `african` — continents, not countries.
 - `national` — it would drop *PNAS* and the *Journal of the National Cancer
   Institute*.
-- Every country **noun** — `germany`, `netherlands`, `switzerland`, `denmark`,
-  `china` — because those appear almost only in the place of publication.
+- A few country nouns that are also ordinary words or shared place names —
+  `turkey` (the bird, in veterinary titles), `wales` (New South Wales),
+  `scotland`, `jordan`, `georgia`, `chad`, `guinea`. Those countries' journals
+  are covered by the nationality adjective instead.
 
 To keep one national journal you do read, add its title to
-`title_term_exceptions`; it is matched exactly and spared. A test pins that no
-journal in `config/journals.json` is ever caught by a term, so the rule can
-never quietly remove a journal curated as worth ranking.
+`title_term_exceptions`; it is matched exactly and spared.
+
+A test pins the exact set of `config/journals.json` journals that a term
+removes — currently just *Science China Life Sciences*, IF 9.1. A term added
+later that catches another curated journal fails that test rather than quietly
+taking it.
 
 Set `exclude_venues: false` to ignore the file without emptying it.
 

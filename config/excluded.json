@@ -7,7 +7,8 @@
     "switch": "Set `filters.exclude_venues: false` in interests.yaml to ignore this file without emptying it.",
     "title_terms": "A whole-word rule against the journal's own name, for families too numerous and too changeable to list one by one. It reads the MAIN TITLE only: anything in brackets is dropped first, and so is everything after ' : '. NLM pads titles with the publisher's city and country in brackets and the owning society after a colon, and a word match that read those would drop good journals - 'Advanced Science (Weinheim, Baden-Wurttemberg, Germany)' is published in Germany, and 'Modern Pathology : an official journal of the United States and Canadian Academy of Pathology' is owned by a body with Canadian members. Neither is a national journal. Transliterated titles carry their English name after an '=', and each alternate is tested, so 'Zhonghua bing li xue za zhi = Chinese Journal of Pathology' is caught on its second name. Whole words only: 'indian' never fires on 'Indiana'. Put a journal in title_term_exceptions to spare it.",
     "title_term_exceptions": "Journal titles a term rule would otherwise catch, matched exactly, and kept anyway. Empty by default. Add a title here when a national journal is one you do read - the terms are a blunt instrument and this is the sharp edge.",
-    "terms_not_included": "Deliberately absent: 'american' and 'european', which name a few journals worth reading (the American Journal of Human Genetics, the European Heart Journal); 'british', for the same reason (the British Journal of Cancer and the British Journal of Haematology); 'asian' and 'african', which are continents rather than countries; 'national', which would drop the Proceedings of the National Academy of Sciences and the Journal of the National Cancer Institute; and every country NOUN - 'germany', 'netherlands', 'switzerland', 'denmark', 'china' - because those appear almost only in the place of publication."
+    "terms_not_included": "Deliberately absent: 'american' and 'european', which name a few journals worth reading (the American Journal of Human Genetics, the European Heart Journal); 'british', for the same reason (the British Journal of Cancer and the British Journal of Haematology); 'asian' and 'african', which are continents rather than countries; 'national', which would drop the Proceedings of the National Academy of Sciences and the Journal of the National Cancer Institute; and a handful of country nouns that are also ordinary words or shared place names - 'turkey' (the bird, in veterinary titles), 'wales' (New South Wales), 'scotland', 'jordan', 'georgia', 'chad' and 'guinea'.",
+    "country_nouns": "Country nouns ARE matched, not only the adjectives: 'Science China Life Sciences' and the 'Journal of Obstetrics and Gynaecology of India' are national journals that no adjective would catch. This is safe only because the rule reads the main title: NLM puts the place of publication in brackets, so 'Advanced Science (Weinheim, Baden-Wurttemberg, Germany)' never reaches the word test. Without that stripping, matching 'germany' would be a disaster."
   },
   "publishers": [
     {
@@ -28,11 +29,27 @@
   ],
   "title_terms": [
     {
+      "term": "albania",
+      "note": "national journal"
+    },
+    {
       "term": "albanian",
       "note": "national journal"
     },
     {
+      "term": "algeria",
+      "note": "national journal"
+    },
+    {
       "term": "algerian",
+      "note": "national journal"
+    },
+    {
+      "term": "angola",
+      "note": "national journal"
+    },
+    {
+      "term": "argentina",
       "note": "national journal"
     },
     {
@@ -44,7 +61,15 @@
       "note": "national journal"
     },
     {
+      "term": "armenia",
+      "note": "national journal"
+    },
+    {
       "term": "armenian",
+      "note": "national journal"
+    },
+    {
+      "term": "australia",
       "note": "national journal"
     },
     {
@@ -52,7 +77,15 @@
       "note": "national journal"
     },
     {
+      "term": "austria",
+      "note": "national journal"
+    },
+    {
       "term": "austrian",
+      "note": "national journal"
+    },
+    {
+      "term": "azerbaijan",
       "note": "national journal"
     },
     {
@@ -60,7 +93,19 @@
       "note": "national journal"
     },
     {
+      "term": "bahrain",
+      "note": "national journal"
+    },
+    {
+      "term": "bangladesh",
+      "note": "national journal"
+    },
+    {
       "term": "bangladeshi",
+      "note": "national journal"
+    },
+    {
+      "term": "belarus",
       "note": "national journal"
     },
     {
@@ -72,7 +117,19 @@
       "note": "national journal"
     },
     {
+      "term": "belgium",
+      "note": "national journal"
+    },
+    {
+      "term": "bolivia",
+      "note": "national journal"
+    },
+    {
       "term": "bolivian",
+      "note": "national journal"
+    },
+    {
+      "term": "bosnia",
       "note": "national journal"
     },
     {
@@ -80,7 +137,15 @@
       "note": "national journal"
     },
     {
+      "term": "botswana",
+      "note": "national journal"
+    },
+    {
       "term": "botswanan",
+      "note": "national journal"
+    },
+    {
+      "term": "brazil",
       "note": "national journal"
     },
     {
@@ -92,6 +157,10 @@
       "note": "national journal"
     },
     {
+      "term": "bulgaria",
+      "note": "national journal"
+    },
+    {
       "term": "bulgarian",
       "note": "national journal"
     },
@@ -100,7 +169,15 @@
       "note": "national journal"
     },
     {
+      "term": "cambodia",
+      "note": "national journal"
+    },
+    {
       "term": "cambodian",
+      "note": "national journal"
+    },
+    {
+      "term": "cameroon",
       "note": "national journal"
     },
     {
@@ -108,7 +185,15 @@
       "note": "national journal"
     },
     {
+      "term": "canada",
+      "note": "national journal"
+    },
+    {
       "term": "canadian",
+      "note": "national journal"
+    },
+    {
+      "term": "chile",
       "note": "national journal"
     },
     {
@@ -116,7 +201,15 @@
       "note": "national journal"
     },
     {
+      "term": "china",
+      "note": "national journal"
+    },
+    {
       "term": "chinese",
+      "note": "national journal"
+    },
+    {
+      "term": "colombia",
       "note": "national journal"
     },
     {
@@ -128,7 +221,15 @@
       "note": "national journal"
     },
     {
+      "term": "croatia",
+      "note": "national journal"
+    },
+    {
       "term": "croatian",
+      "note": "national journal"
+    },
+    {
+      "term": "cuba",
       "note": "national journal"
     },
     {
@@ -140,11 +241,23 @@
       "note": "national journal"
     },
     {
+      "term": "cyprus",
+      "note": "national journal"
+    },
+    {
       "term": "czech",
       "note": "national journal"
     },
     {
+      "term": "czechia",
+      "note": "national journal"
+    },
+    {
       "term": "danish",
+      "note": "national journal"
+    },
+    {
+      "term": "denmark",
       "note": "national journal"
     },
     {
@@ -156,7 +269,15 @@
       "note": "national journal"
     },
     {
+      "term": "ecuador",
+      "note": "national journal"
+    },
+    {
       "term": "ecuadorian",
+      "note": "national journal"
+    },
+    {
+      "term": "egypt",
       "note": "national journal"
     },
     {
@@ -168,7 +289,15 @@
       "note": "national journal"
     },
     {
+      "term": "estonia",
+      "note": "national journal"
+    },
+    {
       "term": "estonian",
+      "note": "national journal"
+    },
+    {
+      "term": "ethiopia",
       "note": "national journal"
     },
     {
@@ -180,11 +309,19 @@
       "note": "national journal"
     },
     {
+      "term": "finland",
+      "note": "national journal"
+    },
+    {
       "term": "finnish",
       "note": "national journal"
     },
     {
       "term": "flemish",
+      "note": "national journal"
+    },
+    {
+      "term": "france",
       "note": "national journal"
     },
     {
@@ -200,11 +337,27 @@
       "note": "national journal"
     },
     {
+      "term": "germany",
+      "note": "national journal"
+    },
+    {
+      "term": "ghana",
+      "note": "national journal"
+    },
+    {
       "term": "ghanaian",
       "note": "national journal"
     },
     {
+      "term": "greece",
+      "note": "national journal"
+    },
+    {
       "term": "greek",
+      "note": "national journal"
+    },
+    {
+      "term": "guatemala",
       "note": "national journal"
     },
     {
@@ -220,7 +373,19 @@
       "note": "national journal"
     },
     {
+      "term": "honduras",
+      "note": "national journal"
+    },
+    {
       "term": "hungarian",
+      "note": "national journal"
+    },
+    {
+      "term": "hungary",
+      "note": "national journal"
+    },
+    {
+      "term": "iceland",
       "note": "national journal"
     },
     {
@@ -228,7 +393,15 @@
       "note": "national journal"
     },
     {
+      "term": "india",
+      "note": "national journal"
+    },
+    {
       "term": "indian",
+      "note": "national journal"
+    },
+    {
+      "term": "indonesia",
       "note": "national journal"
     },
     {
@@ -236,7 +409,15 @@
       "note": "national journal"
     },
     {
+      "term": "iran",
+      "note": "national journal"
+    },
+    {
       "term": "iranian",
+      "note": "national journal"
+    },
+    {
+      "term": "iraq",
       "note": "national journal"
     },
     {
@@ -244,7 +425,15 @@
       "note": "national journal"
     },
     {
+      "term": "ireland",
+      "note": "national journal"
+    },
+    {
       "term": "irish",
+      "note": "national journal"
+    },
+    {
+      "term": "israel",
       "note": "national journal"
     },
     {
@@ -256,11 +445,23 @@
       "note": "national journal"
     },
     {
+      "term": "italy",
+      "note": "national journal"
+    },
+    {
       "term": "ivorian",
       "note": "national journal"
     },
     {
+      "term": "jamaica",
+      "note": "national journal"
+    },
+    {
       "term": "jamaican",
+      "note": "national journal"
+    },
+    {
+      "term": "japan",
       "note": "national journal"
     },
     {
@@ -276,7 +477,23 @@
       "note": "national journal"
     },
     {
+      "term": "kazakhstan",
+      "note": "national journal"
+    },
+    {
+      "term": "kenya",
+      "note": "national journal"
+    },
+    {
       "term": "kenyan",
+      "note": "national journal"
+    },
+    {
+      "term": "kong",
+      "note": "national journal; Hong Kong, as one word is not a term"
+    },
+    {
+      "term": "korea",
       "note": "national journal"
     },
     {
@@ -288,11 +505,23 @@
       "note": "national journal"
     },
     {
+      "term": "kuwait",
+      "note": "national journal"
+    },
+    {
       "term": "kuwaiti",
       "note": "national journal"
     },
     {
+      "term": "laos",
+      "note": "national journal"
+    },
+    {
       "term": "laotian",
+      "note": "national journal"
+    },
+    {
+      "term": "latvia",
       "note": "national journal"
     },
     {
@@ -304,7 +533,19 @@
       "note": "national journal"
     },
     {
+      "term": "lebanon",
+      "note": "national journal"
+    },
+    {
+      "term": "libya",
+      "note": "national journal"
+    },
+    {
       "term": "libyan",
+      "note": "national journal"
+    },
+    {
+      "term": "lithuania",
       "note": "national journal"
     },
     {
@@ -320,11 +561,23 @@
       "note": "national journal"
     },
     {
+      "term": "malawi",
+      "note": "national journal"
+    },
+    {
       "term": "malawian",
       "note": "national journal"
     },
     {
+      "term": "malaysia",
+      "note": "national journal"
+    },
+    {
       "term": "malaysian",
+      "note": "national journal"
+    },
+    {
+      "term": "malta",
       "note": "national journal"
     },
     {
@@ -336,7 +589,19 @@
       "note": "national journal"
     },
     {
+      "term": "mexico",
+      "note": "national journal"
+    },
+    {
+      "term": "moldova",
+      "note": "national journal"
+    },
+    {
       "term": "moldovan",
+      "note": "national journal"
+    },
+    {
+      "term": "mongolia",
       "note": "national journal"
     },
     {
@@ -352,7 +617,19 @@
       "note": "national journal"
     },
     {
+      "term": "morocco",
+      "note": "national journal"
+    },
+    {
+      "term": "mozambique",
+      "note": "national journal"
+    },
+    {
       "term": "myanmar",
+      "note": "national journal"
+    },
+    {
+      "term": "namibia",
       "note": "national journal"
     },
     {
@@ -360,7 +637,19 @@
       "note": "national journal"
     },
     {
+      "term": "nepal",
+      "note": "national journal"
+    },
+    {
       "term": "nepalese",
+      "note": "national journal"
+    },
+    {
+      "term": "netherlands",
+      "note": "national journal"
+    },
+    {
+      "term": "nicaragua",
       "note": "national journal"
     },
     {
@@ -368,7 +657,15 @@
       "note": "national journal"
     },
     {
+      "term": "nigeria",
+      "note": "national journal"
+    },
+    {
       "term": "nigerian",
+      "note": "national journal"
+    },
+    {
+      "term": "norway",
       "note": "national journal"
     },
     {
@@ -376,7 +673,15 @@
       "note": "national journal"
     },
     {
+      "term": "oman",
+      "note": "national journal"
+    },
+    {
       "term": "omani",
+      "note": "national journal"
+    },
+    {
+      "term": "pakistan",
       "note": "national journal"
     },
     {
@@ -384,7 +689,15 @@
       "note": "national journal"
     },
     {
+      "term": "panama",
+      "note": "national journal"
+    },
+    {
       "term": "panamanian",
+      "note": "national journal"
+    },
+    {
+      "term": "paraguay",
       "note": "national journal"
     },
     {
@@ -392,7 +705,19 @@
       "note": "national journal"
     },
     {
+      "term": "peru",
+      "note": "national journal"
+    },
+    {
       "term": "peruvian",
+      "note": "national journal"
+    },
+    {
+      "term": "philippines",
+      "note": "national journal"
+    },
+    {
+      "term": "poland",
       "note": "national journal"
     },
     {
@@ -400,7 +725,15 @@
       "note": "national journal"
     },
     {
+      "term": "portugal",
+      "note": "national journal"
+    },
+    {
       "term": "portuguese",
+      "note": "national journal"
+    },
+    {
+      "term": "qatar",
       "note": "national journal"
     },
     {
@@ -408,11 +741,23 @@
       "note": "national journal"
     },
     {
+      "term": "romania",
+      "note": "national journal"
+    },
+    {
       "term": "romanian",
       "note": "national journal"
     },
     {
+      "term": "russia",
+      "note": "national journal"
+    },
+    {
       "term": "russian",
+      "note": "national journal"
+    },
+    {
+      "term": "rwanda",
       "note": "national journal"
     },
     {
@@ -432,11 +777,23 @@
       "note": "national journal"
     },
     {
+      "term": "senegal",
+      "note": "national journal"
+    },
+    {
       "term": "senegalese",
       "note": "national journal"
     },
     {
+      "term": "serbia",
+      "note": "national journal"
+    },
+    {
       "term": "serbian",
+      "note": "national journal"
+    },
+    {
+      "term": "singapore",
       "note": "national journal"
     },
     {
@@ -452,11 +809,23 @@
       "note": "national journal"
     },
     {
+      "term": "slovakia",
+      "note": "national journal"
+    },
+    {
       "term": "slovakian",
       "note": "national journal"
     },
     {
+      "term": "slovenia",
+      "note": "national journal"
+    },
+    {
       "term": "slovenian",
+      "note": "national journal"
+    },
+    {
+      "term": "spain",
       "note": "national journal"
     },
     {
@@ -468,7 +837,15 @@
       "note": "national journal"
     },
     {
+      "term": "sudan",
+      "note": "national journal"
+    },
+    {
       "term": "sudanese",
+      "note": "national journal"
+    },
+    {
+      "term": "sweden",
       "note": "national journal"
     },
     {
@@ -480,11 +857,27 @@
       "note": "national journal"
     },
     {
+      "term": "switzerland",
+      "note": "national journal"
+    },
+    {
+      "term": "syria",
+      "note": "national journal"
+    },
+    {
       "term": "syrian",
       "note": "national journal"
     },
     {
+      "term": "taiwan",
+      "note": "national journal"
+    },
+    {
       "term": "taiwanese",
+      "note": "national journal"
+    },
+    {
+      "term": "tanzania",
       "note": "national journal"
     },
     {
@@ -496,6 +889,14 @@
       "note": "national journal"
     },
     {
+      "term": "thailand",
+      "note": "national journal"
+    },
+    {
+      "term": "tunisia",
+      "note": "national journal"
+    },
+    {
       "term": "tunisian",
       "note": "national journal"
     },
@@ -504,11 +905,23 @@
       "note": "national journal"
     },
     {
+      "term": "uganda",
+      "note": "national journal"
+    },
+    {
       "term": "ugandan",
       "note": "national journal"
     },
     {
+      "term": "ukraine",
+      "note": "national journal"
+    },
+    {
       "term": "ukrainian",
+      "note": "national journal"
+    },
+    {
+      "term": "uruguay",
       "note": "national journal"
     },
     {
@@ -520,7 +933,19 @@
       "note": "national journal"
     },
     {
+      "term": "uzbekistan",
+      "note": "national journal"
+    },
+    {
+      "term": "venezuela",
+      "note": "national journal"
+    },
+    {
       "term": "venezuelan",
+      "note": "national journal"
+    },
+    {
+      "term": "vietnam",
       "note": "national journal"
     },
     {
@@ -532,7 +957,15 @@
       "note": "national journal"
     },
     {
+      "term": "yemen",
+      "note": "national journal"
+    },
+    {
       "term": "yemeni",
+      "note": "national journal"
+    },
+    {
+      "term": "zambia",
       "note": "national journal"
     },
     {
@@ -541,6 +974,10 @@
     },
     {
       "term": "zealander",
+      "note": "national journal"
+    },
+    {
+      "term": "zimbabwe",
       "note": "national journal"
     },
     {

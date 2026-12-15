@@ -623,8 +623,11 @@ def test_national_is_not_a_term(shipped_excluded):
 
 
 def test_terms_match_whole_words_only(shipped_excluded):
+    """A term is never a substring search."""
     assert shipped_excluded.match(journal="Indiana journal of medicine") is None
-    assert shipped_excluded.match(journal="Thailand based reports") is None
+    assert shipped_excluded.match(journal="Chinatown health survey") is None
+    assert shipped_excluded.match(journal="Germanium and other semiconductors") is None
+    assert shipped_excluded.match(journal="Iranology quarterly") is None
 
 
 def test_an_exception_spares_one_title():
@@ -650,18 +653,64 @@ def test_a_bare_string_term_works_as_well_as_a_mapping():
     assert "(n)" in index.match(journal="Turkish journal of y")
 
 
-def test_no_shipped_impact_table_journal_is_caught_by_a_term(shipped_excluded):
-    """A term must never remove a journal curated as worth ranking.
+#: Journals in the impact table that a term rule removes on purpose. Anything
+#: not listed here must survive, so a term added later cannot quietly take a
+#: curated journal with it. Scientific Reports is absent because its own
+#: explicit rule excludes it, not a term.
+TERM_CASUALTIES = {"Science China Life Sciences"}
 
-    Scientific Reports is excluded, but by its own explicit rule, not a term.
+
+def test_only_known_impact_table_journals_are_caught_by_a_term(shipped_excluded):
+    """A term must not remove a curated journal unless that is a decision.
+
+    Science China Life Sciences, IF 9.1, is a national journal caught by the
+    country noun "china". Dropping it is the point of the rule, and recording
+    it here is what keeps the next term from doing the same thing by accident.
     """
     from paperboy.paths import JOURNALS_FILE
 
+    caught = set()
     for entry in json.loads(JOURNALS_FILE.read_text())["journals"]:
         for name in (entry["title"], entry.get("abbrev")):
             why = shipped_excluded.match(journal=name)
-            if why is not None:
-                assert "in the title" not in why, (name, why)
+            if why is not None and "in the title" in why:
+                caught.add(entry["title"])
+    assert caught == TERM_CASUALTIES
+
+
+def test_country_nouns_catch_journals_no_adjective_would(shipped_excluded):
+    """Not every national journal says "Chinese"; some say "China"."""
+    for journal in (
+        "Science China. Life sciences",
+        "Journal of obstetrics and gynaecology of India",
+        "Hong Kong medical journal",
+    ):
+        assert shipped_excluded.match(journal=journal), journal
+
+
+def test_country_nouns_still_ignore_the_place_of_publication(shipped_excluded):
+    """The whole reason matching nouns is safe: brackets are stripped first."""
+    for journal in (
+        "Advanced science (Weinheim, Baden-Wurttemberg, Germany)",
+        "Traffic (Copenhagen, Denmark)",
+        "Lung cancer (Amsterdam, Netherlands)",
+        "GigaByte (Hong Kong, China)",
+        "Plants (Basel, Switzerland)",
+        "Medicina (Kaunas, Lithuania)",
+    ):
+        assert shipped_excluded.match(journal=journal) is None, journal
+
+
+def test_ambiguous_country_nouns_are_not_terms():
+    """Words that are also ordinary words, or other places."""
+    from paperboy.paths import EXCLUDED_FILE
+
+    terms = {
+        (t if isinstance(t, str) else t["term"]).lower()
+        for t in json.loads(EXCLUDED_FILE.read_text())["title_terms"]
+    }
+    for risky in ("turkey", "wales", "scotland", "jordan", "georgia", "chad", "guinea"):
+        assert risky not in terms, risky
 
 
 def test_shipped_terms_exclude_none_of_the_broad_adjectives():
@@ -671,6 +720,5 @@ def test_shipped_terms_exclude_none_of_the_broad_adjectives():
         (t if isinstance(t, str) else t["term"]).lower()
         for t in json.loads(EXCLUDED_FILE.read_text())["title_terms"]
     }
-    for kept in ("american", "european", "british", "asian", "african", "national",
-                 "germany", "china", "netherlands", "switzerland", "denmark"):
+    for kept in ("american", "european", "british", "asian", "african", "national"):
         assert kept not in terms, kept
