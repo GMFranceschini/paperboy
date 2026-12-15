@@ -724,6 +724,16 @@ removes — currently just *Science China Life Sciences*, IF 9.1. A term added
 later that catches another curated journal fails that test rather than quietly
 taking it.
 
+**Society journals need no exception.** EMBO, AACR, EACR, NEJM, ASCO, ESMO,
+the FEBS and Lancet titles, PNAS and the JNCI are all retained as they stand,
+for three separate reasons that each carry weight: a society's name sits after
+the `" : "` the main-title rule discards, `american`/`european`/`british`/
+`national` are not terms, and neither is `england`. A society's name is
+national or regional far more often than its journal is — "an official journal
+of the American Association for Cancer Research" is *Clinical Cancer Research*
+— so the test suite pins a list of them and fails if a new term ever reaches
+one.
+
 Set `exclude_venues: false` to ignore the file without emptying it.
 
 ### The digest windows

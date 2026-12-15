@@ -722,3 +722,73 @@ def test_shipped_terms_exclude_none_of_the_broad_adjectives():
     }
     for kept in ("american", "european", "british", "asian", "african", "national"):
         assert kept not in terms, kept
+
+
+# ---------------------------------------------------------------- society journals
+
+#: Journals that must never be filtered out, whatever the term list grows into.
+#: Learned societies and their journals are the real exceptions: the society's
+#: name is national or regional far more often than the journal is, and in a
+#: stored title it sits after the " : " that main_titles throws away. Each
+#: entry is spelled as PubMed stores it, subtitle included, because that
+#: subtitle is exactly where a term rule goes wrong.
+SOCIETY_JOURNALS = (
+    # EMBO
+    "The EMBO journal",
+    "EMBO reports",
+    "EMBO molecular medicine",
+    "Molecular systems biology",
+    # AACR
+    "Cancer research",
+    "Clinical cancer research : an official journal of the American Association "
+    "for Cancer Research",
+    "Cancer discovery",
+    "Molecular cancer therapeutics",
+    "Cancer epidemiology, biomarkers & prevention : a publication of the American "
+    "Association for Cancer Research",
+    # EACR and the European societies
+    "European journal of cancer",
+    "Molecular oncology",
+    "Annals of oncology : official journal of the European Society for Medical Oncology",
+    "European heart journal",
+    "The FEBS journal",
+    # NEJM, and the other general medical journals
+    "The New England journal of medicine",
+    "NEJM evidence",
+    "JAMA",
+    "BMJ",
+    "The Lancet",
+    # National bodies whose journals are anything but parochial
+    "Proceedings of the National Academy of Sciences of the United States of America",
+    "Journal of the National Cancer Institute",
+    "Journal of clinical oncology : official journal of the American Society of "
+    "Clinical Oncology",
+    "The American journal of human genetics",
+    "British journal of cancer",
+    "British journal of haematology",
+)
+
+
+@pytest.mark.parametrize("journal", SOCIETY_JOURNALS)
+def test_society_journals_are_never_filtered(journal):
+    """The acceptance test for the venue filters.
+
+    These survive for three separate reasons, and each is load-bearing: the
+    society's name is stripped with the subtitle, "american"/"european"/
+    "british"/"national" are not terms, and neither is "england".
+    """
+    pf = PaperFilter(FiltersConfig(min_impact_factor=3.0))
+    assert pf.excluded.match(journal=journal) is None
+    assert pf.predatory.match(journal=journal) is None
+
+
+def test_england_and_britain_are_not_terms():
+    """Adding either would drop the New England Journal of Medicine."""
+    from paperboy.paths import EXCLUDED_FILE
+
+    terms = {
+        (t if isinstance(t, str) else t["term"]).lower()
+        for t in json.loads(EXCLUDED_FILE.read_text())["title_terms"]
+    }
+    for kept in ("england", "britain", "america", "europe", "usa"):
+        assert kept not in terms, kept
