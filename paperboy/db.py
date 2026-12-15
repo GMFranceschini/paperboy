@@ -359,8 +359,8 @@ def count_in_window(conn: sqlite3.Connection, start: date, end: date, min_releva
 def iter_all_papers(conn: sqlite3.Connection, batch: int = 500) -> Iterator[list[sqlite3.Row]]:
     """Stream every stored paper, for rescoring."""
     cur = conn.execute(
-        "SELECT id, title, abstract, journal, journal_abbrev, issn, is_preprint "
-        "FROM papers"
+        "SELECT id, doi, title, abstract, journal, journal_abbrev, issn, "
+        "is_preprint, saved_at FROM papers"
     )
     while rows := cur.fetchmany(batch):
         yield rows
@@ -388,6 +388,28 @@ def apply_scores(conn: sqlite3.Connection, scored: Iterable[dict[str, Any]]) -> 
         rows,
     )
     return len(rows)
+
+
+def delete_papers(conn: sqlite3.Connection, ids: Iterable[int]) -> int:
+    """Remove papers by id, sparing any that is saved.
+
+    Used when a filter in interests.yaml or config/predatory.json starts
+    rejecting papers already on disk. A saved paper is kept, for the same
+    reason pruning keeps one: starring it said it matters, and a rule added
+    afterwards does not undo that.
+    """
+    ids = list(ids)
+    if not ids:
+        return 0
+    deleted = 0
+    for start in range(0, len(ids), 400):
+        chunk = ids[start:start + 400]
+        cur = conn.execute(
+            f"DELETE FROM papers WHERE saved_at IS NULL AND id IN ({','.join('?' * len(chunk))})",
+            chunk,
+        )
+        deleted += cur.rowcount or 0
+    return deleted
 
 
 def delete_before(conn: sqlite3.Connection, cutoff: date) -> int:

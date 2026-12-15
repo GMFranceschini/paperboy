@@ -109,6 +109,46 @@ scoring:
   unknown_journal_impact: 0.20
 
 # ----------------------------------------------------------------------------
+# Filters
+# ----------------------------------------------------------------------------
+# Scoring decides how interesting a paper is. These decide whether it belongs
+# here at all: a paper rejected by a filter is dropped at fetch time and never
+# stored. Change one and run `bin/paperboy rescore` to apply it to papers
+# already on disk, which also removes the ones it now rejects. Starred papers
+# are kept regardless.
+filters:
+  # Drop journal papers below this impact factor. 0 switches the floor off.
+  #
+  # Only a KNOWN impact factor is compared, and that is a narrower rule than
+  # it looks. A preprint has no impact factor at all, and a journal missing
+  # from config/journals.json has none on record - which is not the same as
+  # having a low one, since the shipped table lists 252 journals out of
+  # several thousand. Both are kept. If you want the floor to bite harder,
+  # add the journals you actually read to journals.json; an absent figure is
+  # an absence of evidence, and treating it as a failing grade would throw
+  # away most of what gets fetched.
+  min_impact_factor: 3.0
+
+  # Drop papers from the venues in config/predatory.json: a short, curated,
+  # editable denylist of publishers with documented predatory practices,
+  # matched on DOI prefix, journal title, abbreviation or ISSN.
+  #
+  # Expect this to catch very little. PubMed does not index most of these
+  # publishers, and preprint servers have no journal to match. It is a guard
+  # against the day one slips through, not a sieve that runs hot.
+  exclude_predatory: true
+
+  # Drop papers from the venues in config/excluded.json: the ones you have
+  # decided not to read. Same matching, different meaning, which is why it is
+  # a different file. predatory.json says a publisher behaves badly;
+  # excluded.json says only that you would rather not see it.
+  #
+  # It ships excluding the MDPI group (DOI prefix 10.3390, around 450
+  # journals) and Scientific Reports (by title and ISSN, because its DOI
+  # prefix 10.1038 is shared with the whole of Nature Portfolio).
+  exclude_venues: true
+
+# ----------------------------------------------------------------------------
 # Sources
 # ----------------------------------------------------------------------------
 sources:

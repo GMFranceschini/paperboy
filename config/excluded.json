@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "description": "Venues YOU have decided not to read, for your own reasons. Matched on DOI prefix, journal title, ISO abbreviation or ISSN.",
+    "difference_from_predatory": "config/predatory.json is a claim of fact: every publisher in it appeared on Beall's list, on Cabells, or in a regulator's findings. This file is a claim of taste. Nothing here is accused of anything. A venue is listed because you do not want it in your digest, which is a judgement you are entitled to make and which Paperboy does not second-guess. Keeping the two apart matters: a file named 'predatory' should not quietly accuse a publisher of fraud because someone found its output noisy.",
+    "schema": "publishers[] = {name, doi_prefix?, titles?, issns?, note?}; journals[] = {title, abbrev?, issn?, note?}. Any one field matching is enough to drop a paper.",
+    "editing": "Add or remove a row, then run `bin/paperboy rescore` to apply it to papers already stored. Starred papers are kept regardless. Every drop is logged with the rule that caused it, so a mistake here is visible in data/logs rather than silent.",
+    "switch": "Set `filters.exclude_venues: false` in interests.yaml to ignore this file without emptying it."
+  },
+
+  "publishers": [
+    {
+      "name": "MDPI AG",
+      "doi_prefix": "10.3390",
+      "note": "The whole group, around 450 journals. Matched on the DOI prefix rather than by title, for two reasons: the list of titles is long and changes, and several of them ('Biology', 'Cells', 'Genes', 'Life', 'Diagnostics', 'Current Oncology') are names other publishers also use, so matching by title alone would take innocent journals with it. The prefix was checked against the Crossref prefix API and resolves to MDPI AG. A record carrying no DOI at all would slip through; in practice MDPI papers in PubMed always have one."
+    }
+  ],
+
+  "journals": [
+    {
+      "title": "Scientific Reports",
+      "abbrev": "Sci Rep",
+      "issn": ["2045-2322"],
+      "note": "Nature Portfolio, not MDPI. Matched by title and ISSN, never by DOI prefix: 10.1038 belongs to Springer Nature as a whole, so excluding the prefix would also remove Nature, Nature Genetics, Nature Methods and every other title in the portfolio."
+    }
+  ]
+}

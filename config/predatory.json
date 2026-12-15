@@ -1,0 +1,87 @@
+{
+  "_meta": {
+    "description": "Journals and publishers Paperboy refuses to fetch. Matched on DOI prefix, journal title, ISO abbreviation or ISSN.",
+    "caveat": "This is a SHORT, HAND-CURATED STARTING POINT, not an authoritative register. There is no free, authoritative, current list of predatory journals: Beall's list has been offline since 2017 and Cabells' Predatory Reports is licensed. Every publisher below appeared on Beall's list, on Cabells, or in a regulator's findings, and every DOI prefix was checked against the Crossref prefix API so it names the publisher it claims to. Even so: review this file before trusting it, and remember that 'predatory' is a judgement, not a measurement. Some publishers improve, some names are reused, and a few well-run journals carry a prefix shared with a bad neighbour.",
+    "scope": "This filter is close to a no-op on PubMed, which does not index most of these publishers, and on bioRxiv and medRxiv, which have no journal at all. It earns its keep as a guard, not as a sieve: it matters on the day a delisted title does slip into MEDLINE. Nothing here is a comment on journals that are merely low-prestige, high-volume or disliked. Add those to `journals` yourself if you want them gone; do not expect a shipped file to make that call for you.",
+    "schema": "publishers[] = {name, doi_prefix?, titles?, note?}; journals[] = {title, abbrev?, issn?, note?}. Any one field matching is enough to drop a paper.",
+    "editing": "Add or remove a row, then run `bin/paperboy rescore` to apply it to papers already stored. Every drop is logged with the rule that caused it, so a mistake here is visible in data/logs rather than silent."
+  },
+
+  "publishers": [
+    {
+      "name": "OMICS Publishing Group",
+      "doi_prefix": "10.4172",
+      "note": "FTC v. OMICS Group; US District Court judgment of USD 50.1M in 2019 over deceptive publishing and conference practices."
+    },
+    {
+      "name": "Scitechnol Biosoft",
+      "doi_prefix": "10.21767",
+      "note": "OMICS-affiliated imprint."
+    },
+    {
+      "name": "Longdom Group",
+      "doi_prefix": "10.35248",
+      "note": "Carries titles formerly published under OMICS."
+    },
+    {
+      "name": "Hilaris",
+      "doi_prefix": "10.37421",
+      "note": "Formerly iMedPub/Pulsus titles."
+    },
+    {
+      "name": "Scientific Research Publishing (SCIRP)",
+      "doi_prefix": "10.4236",
+      "note": "Long-standing Beall's list entry; documented reprinting of papers without authors' knowledge."
+    },
+    {
+      "name": "Academic Journals",
+      "doi_prefix": "10.5897"
+    },
+    {
+      "name": "Science Publishing Group",
+      "doi_prefix": "10.11648"
+    },
+    {
+      "name": "MedCrave Group",
+      "doi_prefix": "10.15406"
+    },
+    {
+      "name": "Juniper Publishers",
+      "doi_prefix": "10.19080"
+    },
+    {
+      "name": "David Publishing Company",
+      "doi_prefix": "10.17265"
+    },
+    {
+      "name": "International Organization of Scientific Research (IOSR)",
+      "doi_prefix": "10.9790"
+    },
+    {
+      "name": "Lupine Publishers",
+      "doi_prefix": "10.32474"
+    },
+    {
+      "name": "Madridge Publishers",
+      "doi_prefix": "10.18689"
+    },
+    {
+      "name": "Auctores Publishing",
+      "doi_prefix": "10.31579"
+    },
+    {
+      "name": "ClinMed International Library",
+      "doi_prefix": "10.23937"
+    },
+    {
+      "name": "World Academy of Science, Engineering and Technology (WASET)",
+      "titles": [
+        "International Journal of Biological, Biomolecular, Agricultural, Food and Biotechnological Engineering",
+        "International Journal of Medical, Health, Biomedical, Bioengineering and Pharmaceutical Engineering"
+      ],
+      "note": "Registers no DOIs, so only its titles can be matched."
+    }
+  ],
+
+  "journals": []
+}

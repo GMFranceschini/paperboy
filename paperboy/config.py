@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import yaml
@@ -105,6 +105,33 @@ class BioRxivConfig:
 
 
 @dataclass(frozen=True)
+class FiltersConfig:
+    """Rules that drop a paper outright, instead of ranking it low.
+
+    Scoring answers "how interesting is this?". These answer "should this be
+    here at all?", which is a different question and belongs in a different
+    place: a paper rejected here is never stored.
+    """
+
+    # Drop a journal paper whose impact factor is below this. 0 turns it off.
+    #
+    # Only a KNOWN impact factor is compared. A preprint has none by
+    # definition, and a journal missing from config/journals.json has none on
+    # record - which is not the same as having a low one, since the shipped
+    # table covers 252 journals out of several thousand. Both are kept.
+    min_impact_factor: float = 0.0
+
+    # Drop papers from the venues listed in config/predatory.json: publishers
+    # with documented predatory conduct.
+    exclude_predatory: bool = True
+
+    # Drop papers from the venues listed in config/excluded.json: the ones you
+    # have simply decided not to read. Kept as a separate file and a separate
+    # switch because listing something there asserts nothing about it.
+    exclude_venues: bool = True
+
+
+@dataclass(frozen=True)
 class StorageConfig:
     """How much history to keep on disk.
 
@@ -143,6 +170,7 @@ class Config:
     biorxiv: BioRxivConfig = field(default_factory=BioRxivConfig)
     embedding: EmbeddingConfig = field(default_factory=EmbeddingConfig)
     storage: StorageConfig = field(default_factory=StorageConfig)
+    filters: FiltersConfig = field(default_factory=FiltersConfig)
 
     @property
     def topic_names(self) -> list[str]:
@@ -347,6 +375,27 @@ def load_config(path=None) -> Config:
     if total_weight <= 0:
         raise ConfigError("relevance_weight + impact_weight must be above zero")
 
+    filters = _build(FiltersConfig, _subdict(raw, "filters"))
+    try:
+        floor = float(filters.min_impact_factor)
+    except (TypeError, ValueError):
+        raise ConfigError("filters.min_impact_factor must be a number") from None
+    if floor < 0:
+        raise ConfigError(
+            "filters.min_impact_factor cannot be negative. Use 0 to switch the "
+            "floor off."
+        )
+    if floor > scoring.impact_factor_cap:
+        # Not fatal, but it means every journal in the table fails the floor,
+        # which is almost never what someone meant to type.
+        log.warning(
+            "filters.min_impact_factor (%g) is above impact_factor_cap (%g); "
+            "that drops every journal paper with a known impact factor.",
+            floor, scoring.impact_factor_cap,
+        )
+    if floor != filters.min_impact_factor:
+        filters = replace(filters, min_impact_factor=floor)
+
     return Config(
         topics=tuple(topics),
         scoring=scoring,
@@ -354,6 +403,7 @@ def load_config(path=None) -> Config:
         biorxiv=_build(BioRxivConfig, _subdict(raw, "sources", "biorxiv")),
         embedding=_build(EmbeddingConfig, _subdict(raw, "embedding")),
         storage=_build(StorageConfig, _subdict(raw, "storage")),
+        filters=filters,
     )
 
 

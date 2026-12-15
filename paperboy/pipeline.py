@@ -8,6 +8,7 @@ from typing import Any, Callable, Mapping
 
 from . import db
 from .config import Config, load_config
+from .filters import PaperFilter, log_drops, summarise
 from .scoring import Scorer
 from .scoring import background as bg
 from .sources import build_client, fetch_biorxiv, fetch_pubmed
@@ -33,6 +34,11 @@ def build_scorer(config: Config, conn=None) -> Scorer:
         embedder = get_embedder(config.embedding.backend, config.embedding.model)
         vector, _ = bg.load(conn, embedder.dim, embedder.name)
     return Scorer(config, embedder=embedder, background=vector)
+
+
+def build_filter(config: Config) -> PaperFilter:
+    """The drop filters for this config: predatory venues and the IF floor."""
+    return PaperFilter(config.filters)
 
 
 def refresh_background(conn, scorer: Scorer) -> bool:
@@ -92,6 +98,7 @@ def run_fetch(
     end: date | None = None,
     backfill_days: int = 0,
     scorer: Scorer | None = None,
+    paper_filter: PaperFilter | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Fetch, score and store papers for a date window.
@@ -155,6 +162,21 @@ def run_fetch(
             for rec in records:
                 rec.pop("category", None)
 
+            # Drop filters run last, because the impact factor they test is
+            # attached by the scorer above. A rejected paper is never stored.
+            paper_filter = paper_filter or build_filter(config)
+            filtered: dict[str, int] = {}
+            fetched_count = len(records)
+            if paper_filter.active:
+                records, rejected = paper_filter.split(records)
+                if rejected:
+                    log_drops(rejected)
+                    filtered = summarise(rejected)
+                    say(
+                        "Filtered out "
+                        + ", ".join(f"{n} {rule}" for rule, n in sorted(filtered.items()))
+                    )
+
             inserted, updated = db.upsert_papers(conn, records)
             db.set_meta(conn, "last_fetch_at", db.utcnow())
             db.set_meta(conn, "config_fingerprint", scorer.fingerprint)
@@ -162,7 +184,7 @@ def run_fetch(
 
             status = "ok" if not errors else "error"
             detail = "; ".join(errors)
-            db.finish_run(conn, run_id, status, len(records), inserted, updated, detail)
+            db.finish_run(conn, run_id, status, fetched_count, inserted, updated, detail)
             say(f"Stored: {inserted} new, {updated} updated")
 
             above = sum(1 for r in records if r["relevance"] >= config.scoring.min_relevance)
@@ -171,9 +193,11 @@ def run_fetch(
                 "background_refreshed": background_changed,
                 "status": status,
                 "window": {"from": start.isoformat(), "to": end.isoformat()},
-                "fetched": len(records),
+                "fetched": fetched_count,
+                "kept": len(records),
                 "inserted": inserted,
                 "updated": updated,
+                "filtered_out": filtered,
                 "above_threshold": above,
                 "errors": errors,
             }
@@ -215,10 +239,57 @@ def fetch_and_rescore(
     return summary
 
 
+def purge_filtered(
+    conn, config: Config, paper_filter: PaperFilter | None = None
+) -> dict[str, int]:
+    """Delete stored papers the current drop filters reject.
+
+    The filters themselves run at fetch time, so nothing they reject is ever
+    stored. That leaves the papers fetched before the rule existed, or under a
+    lower floor: raising `min_impact_factor` or adding a venue to
+    config/predatory.json has to reach them too, or the digest keeps showing
+    what the rule was written to remove.
+
+    This runs as part of a rescore, which is already the step that applies a
+    changed journal table. Saved papers are kept; see db.delete_papers.
+    """
+    paper_filter = paper_filter or build_filter(config)
+    if not paper_filter.active:
+        return {}
+
+    rejected: list[int] = []
+    drops: list[tuple[dict[str, Any], Any]] = []
+    cur = conn.execute(
+        "SELECT id, doi, title, journal, journal_abbrev, issn, impact_factor, "
+        "is_preprint, saved_at FROM papers WHERE saved_at IS NULL"
+    )
+    while rows := cur.fetchmany(500):
+        for row in rows:
+            record = dict(row)
+            why = paper_filter.reject(record)
+            if why is not None:
+                rejected.append(row["id"])
+                drops.append((record, why))
+
+    if not rejected:
+        return {}
+    log_drops(drops)
+    deleted = db.delete_papers(conn, rejected)
+    conn.commit()
+    counts = summarise(drops)
+    log.info(
+        "Removed %d stored papers the filters now reject (%s)",
+        deleted,
+        ", ".join(f"{n} {rule}" for rule, n in sorted(counts.items())),
+    )
+    return counts
+
+
 def rescore_all(config: Config | None = None, scorer: Scorer | None = None) -> int:
     """Recompute relevance, impact and score for every stored paper.
 
-    Run this after editing interests.yaml or journals.json.
+    Run this after editing interests.yaml, journals.json or predatory.json.
+    Papers the drop filters now reject are removed, not just re-ranked.
     """
     config = config or load_config()
     from .scoring.score import paper_text
@@ -251,6 +322,9 @@ def rescore_all(config: Config | None = None, scorer: Scorer | None = None) -> i
                 )
             total += db.apply_scores(conn, payload)
             log.info("Rescored %d papers", total)
+        # After the impact factors are up to date, not before: the floor is
+        # tested against the figure this rescore just wrote.
+        purge_filtered(conn, config)
         db.set_meta(conn, "config_fingerprint", scorer.fingerprint)
         db.set_meta(conn, "embedder", scorer.embedder.name)
     return total

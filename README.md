@@ -590,6 +590,98 @@ Press Preview does carry two or three sentences about someone else's paper, but
 so do some genuine short reports, and an uncertain case is better kept than
 lost.
 
+### Filters
+
+Scoring decides how interesting a paper is. Filters decide whether it belongs
+here at all. A filtered paper is dropped at fetch time and never stored, so a
+filter is a stronger statement than a low score:
+
+```yaml
+filters:
+  min_impact_factor: 3.0
+  exclude_predatory: true
+  exclude_venues: true
+```
+
+Change either and run `bin/paperboy rescore`. That applies the new rule to
+papers already on disk and deletes the ones it now rejects, because a filter
+that only looks forward leaves the digest showing what it was written to
+remove. **Starred papers are kept regardless** — saving one said it matters,
+and a rule added afterwards does not undo that.
+
+#### The impact factor floor
+
+`min_impact_factor` drops journal papers below the given impact factor, and `0`
+switches it off. It is a narrower rule than it looks, and deliberately so:
+**only a known impact factor is compared.**
+
+| What the paper is | Impact factor on record | What the floor does |
+|---|---|---|
+| In `config/journals.json`, below the floor | yes | dropped |
+| In `config/journals.json`, at or above | yes | kept |
+| A journal absent from the table | none | **kept** |
+| A preprint | none by definition | **kept** |
+
+An absent figure is an absence of evidence, not evidence of a weak journal. The
+shipped table lists 252 journals out of several thousand, and preprints have no
+impact factor at all, so reading "no figure" as "fails the floor" would throw
+away most of what Paperboy fetches — on a typical corpus, around 96% of it.
+
+The practical consequence is that the floor starts out almost inert: a floor of
+3 matches only six rows in the shipped table. To make it bite, add the journals
+you actually read to `config/journals.json`. Every row you add is a journal the
+floor can then judge.
+
+#### Predatory venues
+
+`exclude_predatory` drops papers from the publishers listed in
+`config/predatory.json`, matched on **DOI prefix**, journal title, ISO
+abbreviation or ISSN. The DOI prefix is the most reliable of the four, because
+a publisher keeps it across renames of the journals underneath it.
+
+> **About this list.** It is a short, hand-curated starting point, not a
+> register. There is no free, authoritative, current list of predatory
+> journals: Beall's list has been offline since 2017 and Cabells' Predatory
+> Reports is licensed. Every publisher in the shipped file appeared on Beall's
+> list, on Cabells, or in a regulator's findings, and every DOI prefix was
+> checked against the Crossref prefix API so it names the publisher it claims
+> to. Review it before you trust it. "Predatory" is a judgement, not a
+> measurement.
+
+Expect it to catch very little. PubMed does not index most of these publishers,
+and bioRxiv and medRxiv have no journal to match, so the filter is a guard
+against the day a delisted title does slip into MEDLINE rather than a sieve
+that runs hot. Nothing in the shipped file is a comment on journals that are
+merely high-volume or unfashionable — add those to the `journals` list yourself
+if you want them gone.
+
+Every drop is logged with the rule that caused it, under `data/logs`, so a
+mis-typed DOI prefix shows up as a log line rather than as a digest that is
+quietly missing a journal.
+
+#### Venues you have ruled out
+
+`exclude_venues` drops papers from `config/excluded.json`, which has the same
+schema and the same matching as the predatory list and means something quite
+different. **`predatory.json` is a claim of fact** — every publisher in it
+appeared on Beall's list, on Cabells, or in a regulator's findings.
+**`excluded.json` is a claim of taste**, and accuses nobody of anything: a
+venue is in it because you would rather not read it. The two are separate
+files so that a shipped file named "predatory" never ends up accusing a
+publisher of fraud because a reader found its output noisy.
+
+It ships excluding:
+
+| Venue | Matched on | Why that key |
+|---|---|---|
+| **The MDPI group** (~450 journals) | DOI prefix `10.3390` | The title list is long and changes, and several MDPI titles — *Biology*, *Cells*, *Genes*, *Life*, *Diagnostics*, *Current Oncology* — are names other publishers use too, so a title rule would take innocent journals with it. |
+| **Scientific Reports** | Title, abbreviation and ISSN `2045-2322` | Its DOI prefix `10.1038` belongs to the whole of Nature Portfolio. Excluding the prefix would also remove *Nature*, *Nature Genetics*, *Nature Methods* and *Nature Communications*. |
+
+Scientific Reports is Nature Portfolio, not MDPI, and at IF 3.8 it clears a
+floor of 3 comfortably — so the exclusion is what removes it, not the floor.
+
+Set `exclude_venues: false` to ignore the file without emptying it.
+
 ### The digest windows
 
 Each window **ends at the reference date** and reaches `window_padding_days`
@@ -751,8 +843,13 @@ Everything below is in `config/interests.yaml`.
 | Too many papers tagged with everything | Raise `tag_relative` towards 1.0, or raise `tag_min_sim`. |
 | Too many papers show "no clear topic" | Lower `tag_min_sim` (0.20 → 0.15). |
 | Day list is too wide or too narrow | Change `window_padding_days`, which can be set per window. |
+| Weak journals keep appearing | Raise `min_impact_factor`, and add those journals to `config/journals.json` so the floor can see them. |
+| A journal you trust disappeared | It is below `min_impact_factor`, or on one of the two venue lists. Check `data/logs`: every drop is logged with the rule that caused it. |
+| You want MDPI or Scientific Reports back | Remove the row from `config/excluded.json`, or set `exclude_venues: false`. |
 
 After any change: `bin/paperboy rescore` (or **Save & rescore** in the UI).
+A rescore also re-applies the filters, so it can delete papers as well as
+re-rank them. Starred papers are never deleted.
 
 ---
 
@@ -834,6 +931,8 @@ geometric shapes, containing no third-party, stock or emoji artwork.
 ├── config/
 │   ├── interests.yaml        your topics and all scoring settings
 │   ├── journals.json         journal → impact factor table (editable)
+│   ├── predatory.json        publishers with documented predatory conduct
+│   ├── excluded.json         venues you have ruled out (editable)
 │   └── background.npy        seed background vector
 ├── data/
 │   ├── paperboy.db           SQLite: every paper and score

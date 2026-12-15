@@ -147,6 +147,11 @@ def read_config() -> dict[str, Any]:
             "preprint_impact": cfg.scoring.preprint_impact,
             "impact_factor_cap": cfg.scoring.impact_factor_cap,
         },
+        "filters": {
+            "min_impact_factor": cfg.filters.min_impact_factor,
+            "exclude_predatory": cfg.filters.exclude_predatory,
+            "exclude_venues": cfg.filters.exclude_venues,
+        },
         "sources": {
             "pubmed": cfg.pubmed.enabled,
             "preprints": list(cfg.biorxiv.servers) if cfg.biorxiv.enabled else [],

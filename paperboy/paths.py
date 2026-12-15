@@ -10,6 +10,12 @@ ROOT = Path(os.environ.get("PAPERBOY_ROOT", Path(__file__).resolve().parent.pare
 CONFIG_DIR = ROOT / "config"
 JOURNALS_FILE = CONFIG_DIR / "journals.json"
 
+# Venues Paperboy refuses to fetch from. Two files, kept apart on purpose:
+# predatory.json is a claim of fact about a publisher's conduct, excluded.json
+# is the reader's own taste. See the _meta block inside each.
+PREDATORY_FILE = CONFIG_DIR / "predatory.json"
+EXCLUDED_FILE = CONFIG_DIR / "excluded.json"
+
 DATA_DIR = Path(os.environ.get("PAPERBOY_DATA", ROOT / "data"))
 
 # The live config: the file Paperboy reads, and the one the Topics dialog
