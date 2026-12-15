@@ -4,9 +4,11 @@
     "difference_from_predatory": "config/predatory.json is a claim of fact: every publisher in it appeared on Beall's list, on Cabells, or in a regulator's findings. This file is a claim of taste. Nothing here is accused of anything. A venue is listed because you do not want it in your digest, which is a judgement you are entitled to make and which Paperboy does not second-guess. Keeping the two apart matters: a file named 'predatory' should not quietly accuse a publisher of fraud because someone found its output noisy.",
     "schema": "publishers[] = {name, doi_prefix?, titles?, issns?, note?}; journals[] = {title, abbrev?, issn?, note?}. Any one field matching is enough to drop a paper.",
     "editing": "Add or remove a row, then run `bin/paperboy rescore` to apply it to papers already stored. Starred papers are kept regardless. Every drop is logged with the rule that caused it, so a mistake here is visible in data/logs rather than silent.",
-    "switch": "Set `filters.exclude_venues: false` in interests.yaml to ignore this file without emptying it."
+    "switch": "Set `filters.exclude_venues: false` in interests.yaml to ignore this file without emptying it.",
+    "title_terms": "A whole-word rule against the journal's own name, for families too numerous and too changeable to list one by one. It reads the MAIN TITLE only: anything in brackets is dropped first, and so is everything after ' : '. NLM pads titles with the publisher's city and country in brackets and the owning society after a colon, and a word match that read those would drop good journals - 'Advanced Science (Weinheim, Baden-Wurttemberg, Germany)' is published in Germany, and 'Modern Pathology : an official journal of the United States and Canadian Academy of Pathology' is owned by a body with Canadian members. Neither is a national journal. Transliterated titles carry their English name after an '=', and each alternate is tested, so 'Zhonghua bing li xue za zhi = Chinese Journal of Pathology' is caught on its second name. Whole words only: 'indian' never fires on 'Indiana'. Put a journal in title_term_exceptions to spare it.",
+    "title_term_exceptions": "Journal titles a term rule would otherwise catch, matched exactly, and kept anyway. Empty by default. Add a title here when a national journal is one you do read - the terms are a blunt instrument and this is the sharp edge.",
+    "terms_not_included": "Deliberately absent: 'american' and 'european', which name a few journals worth reading (the American Journal of Human Genetics, the European Heart Journal); 'british', for the same reason (the British Journal of Cancer and the British Journal of Haematology); 'asian' and 'african', which are continents rather than countries; 'national', which would drop the Proceedings of the National Academy of Sciences and the Journal of the National Cancer Institute; and every country NOUN - 'germany', 'netherlands', 'switzerland', 'denmark', 'china' - because those appear almost only in the place of publication."
   },
-
   "publishers": [
     {
       "name": "MDPI AG",
@@ -14,13 +16,537 @@
       "note": "The whole group, around 450 journals. Matched on the DOI prefix rather than by title, for two reasons: the list of titles is long and changes, and several of them ('Biology', 'Cells', 'Genes', 'Life', 'Diagnostics', 'Current Oncology') are names other publishers also use, so matching by title alone would take innocent journals with it. The prefix was checked against the Crossref prefix API and resolves to MDPI AG. A record carrying no DOI at all would slip through; in practice MDPI papers in PubMed always have one."
     }
   ],
-
   "journals": [
     {
       "title": "Scientific Reports",
       "abbrev": "Sci Rep",
-      "issn": ["2045-2322"],
+      "issn": [
+        "2045-2322"
+      ],
       "note": "Nature Portfolio, not MDPI. Matched by title and ISSN, never by DOI prefix: 10.1038 belongs to Springer Nature as a whole, so excluding the prefix would also remove Nature, Nature Genetics, Nature Methods and every other title in the portfolio."
     }
-  ]
+  ],
+  "title_terms": [
+    {
+      "term": "albanian",
+      "note": "national journal"
+    },
+    {
+      "term": "algerian",
+      "note": "national journal"
+    },
+    {
+      "term": "argentine",
+      "note": "national journal"
+    },
+    {
+      "term": "argentinian",
+      "note": "national journal"
+    },
+    {
+      "term": "armenian",
+      "note": "national journal"
+    },
+    {
+      "term": "australian",
+      "note": "national journal"
+    },
+    {
+      "term": "austrian",
+      "note": "national journal"
+    },
+    {
+      "term": "azerbaijani",
+      "note": "national journal"
+    },
+    {
+      "term": "bangladeshi",
+      "note": "national journal"
+    },
+    {
+      "term": "belarusian",
+      "note": "national journal"
+    },
+    {
+      "term": "belgian",
+      "note": "national journal"
+    },
+    {
+      "term": "bolivian",
+      "note": "national journal"
+    },
+    {
+      "term": "bosnian",
+      "note": "national journal"
+    },
+    {
+      "term": "botswanan",
+      "note": "national journal"
+    },
+    {
+      "term": "brazilian",
+      "note": "national journal"
+    },
+    {
+      "term": "bruneian",
+      "note": "national journal"
+    },
+    {
+      "term": "bulgarian",
+      "note": "national journal"
+    },
+    {
+      "term": "burmese",
+      "note": "national journal"
+    },
+    {
+      "term": "cambodian",
+      "note": "national journal"
+    },
+    {
+      "term": "cameroonian",
+      "note": "national journal"
+    },
+    {
+      "term": "canadian",
+      "note": "national journal"
+    },
+    {
+      "term": "chilean",
+      "note": "national journal"
+    },
+    {
+      "term": "chinese",
+      "note": "national journal"
+    },
+    {
+      "term": "colombian",
+      "note": "national journal"
+    },
+    {
+      "term": "costarican",
+      "note": "national journal"
+    },
+    {
+      "term": "croatian",
+      "note": "national journal"
+    },
+    {
+      "term": "cuban",
+      "note": "national journal"
+    },
+    {
+      "term": "cypriot",
+      "note": "national journal"
+    },
+    {
+      "term": "czech",
+      "note": "national journal"
+    },
+    {
+      "term": "danish",
+      "note": "national journal"
+    },
+    {
+      "term": "dominican",
+      "note": "national journal"
+    },
+    {
+      "term": "dutch",
+      "note": "national journal"
+    },
+    {
+      "term": "ecuadorian",
+      "note": "national journal"
+    },
+    {
+      "term": "egyptian",
+      "note": "national journal"
+    },
+    {
+      "term": "emirati",
+      "note": "national journal"
+    },
+    {
+      "term": "estonian",
+      "note": "national journal"
+    },
+    {
+      "term": "ethiopian",
+      "note": "national journal"
+    },
+    {
+      "term": "filipino",
+      "note": "national journal"
+    },
+    {
+      "term": "finnish",
+      "note": "national journal"
+    },
+    {
+      "term": "flemish",
+      "note": "national journal"
+    },
+    {
+      "term": "french",
+      "note": "national journal"
+    },
+    {
+      "term": "georgian",
+      "note": "national journal"
+    },
+    {
+      "term": "german",
+      "note": "national journal"
+    },
+    {
+      "term": "ghanaian",
+      "note": "national journal"
+    },
+    {
+      "term": "greek",
+      "note": "national journal"
+    },
+    {
+      "term": "guatemalan",
+      "note": "national journal"
+    },
+    {
+      "term": "haitian",
+      "note": "national journal"
+    },
+    {
+      "term": "honduran",
+      "note": "national journal"
+    },
+    {
+      "term": "hungarian",
+      "note": "national journal"
+    },
+    {
+      "term": "icelandic",
+      "note": "national journal"
+    },
+    {
+      "term": "indian",
+      "note": "national journal"
+    },
+    {
+      "term": "indonesian",
+      "note": "national journal"
+    },
+    {
+      "term": "iranian",
+      "note": "national journal"
+    },
+    {
+      "term": "iraqi",
+      "note": "national journal"
+    },
+    {
+      "term": "irish",
+      "note": "national journal"
+    },
+    {
+      "term": "israeli",
+      "note": "national journal"
+    },
+    {
+      "term": "italian",
+      "note": "national journal"
+    },
+    {
+      "term": "ivorian",
+      "note": "national journal"
+    },
+    {
+      "term": "jamaican",
+      "note": "national journal"
+    },
+    {
+      "term": "japanese",
+      "note": "national journal"
+    },
+    {
+      "term": "jordanian",
+      "note": "national journal"
+    },
+    {
+      "term": "kazakh",
+      "note": "national journal"
+    },
+    {
+      "term": "kenyan",
+      "note": "national journal"
+    },
+    {
+      "term": "korean",
+      "note": "national journal"
+    },
+    {
+      "term": "kosovar",
+      "note": "national journal"
+    },
+    {
+      "term": "kuwaiti",
+      "note": "national journal"
+    },
+    {
+      "term": "laotian",
+      "note": "national journal"
+    },
+    {
+      "term": "latvian",
+      "note": "national journal"
+    },
+    {
+      "term": "lebanese",
+      "note": "national journal"
+    },
+    {
+      "term": "libyan",
+      "note": "national journal"
+    },
+    {
+      "term": "lithuanian",
+      "note": "national journal"
+    },
+    {
+      "term": "luxembourgish",
+      "note": "national journal"
+    },
+    {
+      "term": "macedonian",
+      "note": "national journal"
+    },
+    {
+      "term": "malawian",
+      "note": "national journal"
+    },
+    {
+      "term": "malaysian",
+      "note": "national journal"
+    },
+    {
+      "term": "maltese",
+      "note": "national journal"
+    },
+    {
+      "term": "mexican",
+      "note": "national journal"
+    },
+    {
+      "term": "moldovan",
+      "note": "national journal"
+    },
+    {
+      "term": "mongolian",
+      "note": "national journal"
+    },
+    {
+      "term": "montenegrin",
+      "note": "national journal"
+    },
+    {
+      "term": "moroccan",
+      "note": "national journal"
+    },
+    {
+      "term": "myanmar",
+      "note": "national journal"
+    },
+    {
+      "term": "namibian",
+      "note": "national journal"
+    },
+    {
+      "term": "nepalese",
+      "note": "national journal"
+    },
+    {
+      "term": "nicaraguan",
+      "note": "national journal"
+    },
+    {
+      "term": "nigerian",
+      "note": "national journal"
+    },
+    {
+      "term": "norwegian",
+      "note": "national journal"
+    },
+    {
+      "term": "omani",
+      "note": "national journal"
+    },
+    {
+      "term": "pakistani",
+      "note": "national journal"
+    },
+    {
+      "term": "panamanian",
+      "note": "national journal"
+    },
+    {
+      "term": "paraguayan",
+      "note": "national journal"
+    },
+    {
+      "term": "peruvian",
+      "note": "national journal"
+    },
+    {
+      "term": "polish",
+      "note": "national journal"
+    },
+    {
+      "term": "portuguese",
+      "note": "national journal"
+    },
+    {
+      "term": "qatari",
+      "note": "national journal"
+    },
+    {
+      "term": "romanian",
+      "note": "national journal"
+    },
+    {
+      "term": "russian",
+      "note": "national journal"
+    },
+    {
+      "term": "rwandan",
+      "note": "national journal"
+    },
+    {
+      "term": "salvadoran",
+      "note": "national journal"
+    },
+    {
+      "term": "saudi",
+      "note": "national journal"
+    },
+    {
+      "term": "scottish",
+      "note": "national journal"
+    },
+    {
+      "term": "senegalese",
+      "note": "national journal"
+    },
+    {
+      "term": "serbian",
+      "note": "national journal"
+    },
+    {
+      "term": "singaporean",
+      "note": "national journal"
+    },
+    {
+      "term": "sinhalese",
+      "note": "national journal"
+    },
+    {
+      "term": "slovak",
+      "note": "national journal"
+    },
+    {
+      "term": "slovakian",
+      "note": "national journal"
+    },
+    {
+      "term": "slovenian",
+      "note": "national journal"
+    },
+    {
+      "term": "spanish",
+      "note": "national journal"
+    },
+    {
+      "term": "srilankan",
+      "note": "national journal"
+    },
+    {
+      "term": "sudanese",
+      "note": "national journal"
+    },
+    {
+      "term": "swedish",
+      "note": "national journal"
+    },
+    {
+      "term": "swiss",
+      "note": "national journal"
+    },
+    {
+      "term": "syrian",
+      "note": "national journal"
+    },
+    {
+      "term": "taiwanese",
+      "note": "national journal"
+    },
+    {
+      "term": "tanzanian",
+      "note": "national journal"
+    },
+    {
+      "term": "thai",
+      "note": "national journal"
+    },
+    {
+      "term": "tunisian",
+      "note": "national journal"
+    },
+    {
+      "term": "turkish",
+      "note": "national journal"
+    },
+    {
+      "term": "ugandan",
+      "note": "national journal"
+    },
+    {
+      "term": "ukrainian",
+      "note": "national journal"
+    },
+    {
+      "term": "uruguayan",
+      "note": "national journal"
+    },
+    {
+      "term": "uzbek",
+      "note": "national journal"
+    },
+    {
+      "term": "venezuelan",
+      "note": "national journal"
+    },
+    {
+      "term": "vietnamese",
+      "note": "national journal"
+    },
+    {
+      "term": "welsh",
+      "note": "national journal"
+    },
+    {
+      "term": "yemeni",
+      "note": "national journal"
+    },
+    {
+      "term": "zambian",
+      "note": "national journal"
+    },
+    {
+      "term": "zealander",
+      "note": "national journal"
+    },
+    {
+      "term": "zimbabwean",
+      "note": "national journal"
+    }
+  ],
+  "title_term_exceptions": []
 }

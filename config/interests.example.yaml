@@ -144,8 +144,17 @@ filters:
   # excluded.json says only that you would rather not see it.
   #
   # It ships excluding the MDPI group (DOI prefix 10.3390, around 450
-  # journals) and Scientific Reports (by title and ISSN, because its DOI
-  # prefix 10.1038 is shared with the whole of Nature Portfolio).
+  # journals), Scientific Reports (by title and ISSN, because its DOI prefix
+  # 10.1038 is shared with the whole of Nature Portfolio), and national
+  # journals by a whole-word rule on the title: Chinese, Iranian, Turkish,
+  # German and about 130 more.
+  #
+  # The national rule reads the MAIN title only. NLM pads a title with the
+  # publisher's city and country in brackets and the owning society after a
+  # colon, so "Advanced Science (Weinheim, Baden-Wurttemberg, Germany)" and
+  # "Modern Pathology : ... United States and Canadian Academy of Pathology"
+  # are both kept. American, European and British are deliberately not terms,
+  # and neither is "national", which would take PNAS with it.
   exclude_venues: true
 
 # ----------------------------------------------------------------------------

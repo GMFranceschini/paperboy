@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
@@ -36,6 +37,39 @@ from .paths import EXCLUDED_FILE, PREDATORY_FILE
 from .scoring.impact import normalise_issn, normalise_title
 
 log = logging.getLogger(__name__)
+
+_PARENTHETICAL = re.compile(r"\([^)]*\)")
+_SUBTITLE = re.compile(r"\s:\s")
+
+
+def main_titles(journal: str | None) -> list[str]:
+    """The journal's own name(s), with NLM's additions stripped off.
+
+    A term rule ("drop anything Iranian") has to read the main title and
+    nothing else, because MEDLINE pads a journal title with two things that a
+    word match would misread:
+
+      * the publisher's city and country, in brackets -
+        "Advanced Science (Weinheim, Baden-Wurttemberg, Germany)" is a
+        German-published journal, not a German national one;
+      * the owning society, after a colon -
+        "Modern Pathology : an official journal of the United States and
+        Canadian Academy of Pathology" is not a Canadian national journal.
+
+    Both would be caught by a naive search for "germany" or "canadian", and
+    both are good journals. So: drop anything in brackets, drop everything
+    after " : ", and keep what is left.
+
+    NLM also gives transliterated titles with their English name after an "="
+    ("Zhonghua bing li xue za zhi = Chinese Journal of Pathology"). Those
+    alternates are real titles of the same journal, so each is returned and
+    each is tested.
+    """
+    if not journal:
+        return []
+    text = _PARENTHETICAL.sub(" ", str(journal))
+    text = _SUBTITLE.split(text)[0]
+    return [part for part in (p.strip() for p in text.split("=")) if part]
 
 
 @dataclass(frozen=True)
@@ -72,6 +106,8 @@ class VenueIndex:
         self._prefixes: dict[str, str] = {}
         self._titles: dict[str, str] = {}
         self._issns: dict[str, str] = {}
+        self._terms: dict[str, str] = {}
+        self._term_exceptions: set[str] = set()
 
         doc = doc or {}
         for entry in doc.get("publishers") or []:
@@ -90,6 +126,24 @@ class VenueIndex:
                 if norm:
                     self._issns[norm] = name
 
+        # Whole-word rules against the main title, for families of journals
+        # too numerous and too changeable to list one by one.
+        for entry in doc.get("title_terms") or []:
+            if isinstance(entry, str):
+                term, note = entry, ""
+            elif isinstance(entry, dict):
+                term, note = str(entry.get("term") or ""), str(entry.get("note") or "")
+            else:
+                continue
+            term = term.strip().lower()
+            if term:
+                self._terms[term] = note
+
+        for raw in doc.get("title_term_exceptions") or []:
+            norm = normalise_title(raw if isinstance(raw, str) else None)
+            if norm:
+                self._term_exceptions.add(norm)
+
         for entry in doc.get("journals") or []:
             if not isinstance(entry, dict):
                 continue
@@ -107,11 +161,16 @@ class VenueIndex:
                     self._issns.setdefault(norm, title)
 
     def __len__(self) -> int:
-        return len(set(self._prefixes.values()) | set(self._titles.values()) | set(self._issns.values()))
+        named = (
+            set(self._prefixes.values())
+            | set(self._titles.values())
+            | set(self._issns.values())
+        )
+        return len(named) + len(self._terms)
 
     @property
     def is_empty(self) -> bool:
-        return not (self._prefixes or self._titles or self._issns)
+        return not (self._prefixes or self._titles or self._issns or self._terms)
 
     @classmethod
     def load(cls, path=None) -> "VenueIndex":
@@ -161,6 +220,27 @@ class VenueIndex:
             name = self._issns.get(norm_issn)
             if name:
                 return f"ISSN {norm_issn} ({name})"
+
+        if self._terms:
+            matched = self._match_term(journal)
+            if matched:
+                return matched
+        return None
+
+    def _match_term(self, journal: str | None) -> str | None:
+        """A whole-word term rule against the journal's own name.
+
+        Whole words only: "indian" must not fire on "Indiana", and a rule is
+        never a substring search. See main_titles for what counts as the name.
+        """
+        for title in main_titles(journal):
+            if normalise_title(title) in self._term_exceptions:
+                continue
+            words = set(re.findall(r"[a-z]+", title.lower()))
+            for term, note in self._terms.items():
+                if term in words:
+                    reason = f"'{term}' in the title '{title}'"
+                    return f"{reason} ({note})" if note else reason
         return None
 
 

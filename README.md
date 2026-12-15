@@ -680,6 +680,40 @@ It ships excluding:
 Scientific Reports is Nature Portfolio, not MDPI, and at IF 3.8 it clears a
 floor of 3 comfortably — so the exclusion is what removes it, not the floor.
 
+**National journals** are handled by `title_terms`, a whole-word rule for
+families too numerous to list: `chinese`, `iranian`, `turkish`, `german` and
+about 130 more nationality adjectives.
+
+The rule reads the **main title only**, which is the whole trick. NLM pads a
+journal title with two things a word match would misread:
+
+| Stored title | Why a naive match fails |
+|---|---|
+| `Advanced Science (Weinheim, Baden-Wurttemberg, Germany)` | Published in Germany. IF 14.3. Not a German national journal. |
+| `Modern Pathology : ... United States and Canadian Academy of Pathology` | A society with Canadian members owns it. |
+
+So anything in brackets goes, everything after `" : "` goes, and what is left
+is the journal's own name. Transliterated titles carry their English name after
+an `=`, and each alternate is tested, which is what catches
+`Zhonghua bing li xue za zhi = Chinese Journal of Pathology`. Matching is on
+whole words, so `indian` never fires on `Indiana`.
+
+Deliberately **not** terms:
+
+- `american`, `european` and `british` — each names a few journals worth
+  reading (*American Journal of Human Genetics*, *European Heart Journal*,
+  *British Journal of Cancer*).
+- `asian` and `african` — continents, not countries.
+- `national` — it would drop *PNAS* and the *Journal of the National Cancer
+  Institute*.
+- Every country **noun** — `germany`, `netherlands`, `switzerland`, `denmark`,
+  `china` — because those appear almost only in the place of publication.
+
+To keep one national journal you do read, add its title to
+`title_term_exceptions`; it is matched exactly and spared. A test pins that no
+journal in `config/journals.json` is ever caught by a term, so the rule can
+never quietly remove a journal curated as worth ranking.
+
 Set `exclude_venues: false` to ignore the file without emptying it.
 
 ### The digest windows
@@ -846,6 +880,7 @@ Everything below is in `config/interests.yaml`.
 | Weak journals keep appearing | Raise `min_impact_factor`, and add those journals to `config/journals.json` so the floor can see them. |
 | A journal you trust disappeared | It is below `min_impact_factor`, or on one of the two venue lists. Check `data/logs`: every drop is logged with the rule that caused it. |
 | You want MDPI or Scientific Reports back | Remove the row from `config/excluded.json`, or set `exclude_venues: false`. |
+| A national journal you do read vanished | Add its exact title to `title_term_exceptions` in `config/excluded.json`. |
 
 After any change: `bin/paperboy rescore` (or **Save & rescore** in the UI).
 A rescore also re-applies the filters, so it can delete papers as well as

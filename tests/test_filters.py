@@ -8,6 +8,7 @@ import yaml
 from paperboy.config import ConfigError, FiltersConfig, load_config
 from paperboy.filters import (
     ExcludedIndex,
+    main_titles,
     PaperFilter,
     PredatoryIndex,
     VenueIndex,
@@ -514,3 +515,162 @@ def test_run_fetch_drops_mdpi_and_scientific_reports(store, monkeypatch):
     with db.session() as conn:
         rows = [r["ext_id"] for r in conn.execute("SELECT ext_id FROM papers")]
     assert rows == ["nature"]
+
+
+# ---------------------------------------------------------------- title terms
+
+
+def test_main_title_strips_place_of_publication():
+    """NLM appends the publisher's city and country in brackets."""
+    assert main_titles("Advanced science (Weinheim, Baden-Wurttemberg, Germany)") == [
+        "Advanced science"
+    ]
+    assert main_titles("Traffic (Copenhagen, Denmark)") == ["Traffic"]
+
+
+def test_main_title_strips_the_owning_society():
+    """Everything after ' : ' names the society, not the journal."""
+    assert main_titles(
+        "Modern pathology : an official journal of the United States and "
+        "Canadian Academy of Pathology, Inc"
+    ) == ["Modern pathology"]
+
+
+def test_main_title_keeps_every_transliterated_alternate():
+    assert main_titles("Zhonghua bing li xue za zhi = Chinese journal of pathology") == [
+        "Zhonghua bing li xue za zhi",
+        "Chinese journal of pathology",
+    ]
+
+
+def test_main_title_of_nothing_is_nothing():
+    assert main_titles(None) == []
+    assert main_titles("") == []
+
+
+def test_terms_drop_national_journals(shipped_excluded):
+    for journal in (
+        "Iranian journal of pathology",
+        "Chinese medical journal",
+        "Turkish journal of pharmaceutical sciences",
+        "Italian journal of pediatrics",
+        "Brazilian journal of otorhinolaryngology",
+        "The Canadian journal of urology",
+        "Polish journal of pathology : official journal of the Polish Society of Pathologists",
+        "Indian journal of clinical biochemistry : IJCB",
+        "German medical science",
+    ):
+        assert shipped_excluded.match(journal=journal), journal
+
+
+def test_terms_reach_a_transliterated_english_alternate(shipped_excluded):
+    why = shipped_excluded.match(
+        journal="Zhonghua bing li xue za zhi = Chinese journal of pathology"
+    )
+    assert why and "chinese" in why
+
+
+def test_terms_ignore_the_place_of_publication(shipped_excluded):
+    """A journal published in Germany is not a German national journal."""
+    for journal in (
+        "Advanced science (Weinheim, Baden-Wurttemberg, Germany)",
+        "Small (Weinheim an der Bergstrasse, Germany)",
+        "Brain pathology (Zurich, Switzerland)",
+        "Lung cancer (Amsterdam, Netherlands)",
+        "Clinics (Sao Paulo, Brazil)",
+        "Contemporary oncology (Poznan, Poland)",
+        "Journal of chemotherapy (Florence, Italy)",
+    ):
+        assert shipped_excluded.match(journal=journal) is None, journal
+
+
+def test_terms_ignore_the_owning_society(shipped_excluded):
+    """A society with national members does not make the journal national."""
+    for journal in (
+        "Modern pathology : an official journal of the United States and "
+        "Canadian Academy of Pathology, Inc",
+        "Neuropathology : official journal of the Japanese Society of Neuropathology",
+        "Gastric cancer : official journal of the International Gastric Cancer "
+        "Association and the Japanese Gastric Cancer Association",
+        "Neurological sciences : official journal of the Italian Neurological Society",
+    ):
+        assert shipped_excluded.match(journal=journal) is None, journal
+
+
+def test_broad_and_regional_terms_are_kept(shipped_excluded):
+    """American, European, British, Asian and African name journals worth reading."""
+    for journal in (
+        "The American journal of human genetics",
+        "American journal of cancer research",
+        "European heart journal",
+        "European journal of medicinal chemistry",
+        "British journal of haematology",
+        "British journal of cancer",
+        "Asian Pacific journal of cancer prevention : APJCP",
+        "African journal of paediatric surgery : AJPS",
+    ):
+        assert shipped_excluded.match(journal=journal) is None, journal
+
+
+def test_national_is_not_a_term(shipped_excluded):
+    """It would take PNAS and the JNCI with it."""
+    for journal in (
+        "Proceedings of the National Academy of Sciences of the United States of America",
+        "Journal of the National Cancer Institute",
+        "National Science Review",
+    ):
+        assert shipped_excluded.match(journal=journal) is None, journal
+
+
+def test_terms_match_whole_words_only(shipped_excluded):
+    assert shipped_excluded.match(journal="Indiana journal of medicine") is None
+    assert shipped_excluded.match(journal="Thailand based reports") is None
+
+
+def test_an_exception_spares_one_title():
+    index = ExcludedIndex(
+        {
+            "title_terms": [{"term": "chinese", "note": "national journal"}],
+            "title_term_exceptions": ["Chinese Medical Journal"],
+        }
+    )
+    assert index.match(journal="Chinese medical journal") is None
+    assert index.match(journal="Chinese journal of pathology")
+
+
+def test_terms_alone_make_the_index_active():
+    index = ExcludedIndex({"title_terms": ["iranian"]})
+    assert not index.is_empty
+    assert index.match(journal="Iranian journal of pathology")
+
+
+def test_a_bare_string_term_works_as_well_as_a_mapping():
+    index = ExcludedIndex({"title_terms": ["iranian", {"term": "turkish", "note": "n"}]})
+    assert index.match(journal="Iranian journal of x")
+    assert "(n)" in index.match(journal="Turkish journal of y")
+
+
+def test_no_shipped_impact_table_journal_is_caught_by_a_term(shipped_excluded):
+    """A term must never remove a journal curated as worth ranking.
+
+    Scientific Reports is excluded, but by its own explicit rule, not a term.
+    """
+    from paperboy.paths import JOURNALS_FILE
+
+    for entry in json.loads(JOURNALS_FILE.read_text())["journals"]:
+        for name in (entry["title"], entry.get("abbrev")):
+            why = shipped_excluded.match(journal=name)
+            if why is not None:
+                assert "in the title" not in why, (name, why)
+
+
+def test_shipped_terms_exclude_none_of_the_broad_adjectives():
+    from paperboy.paths import EXCLUDED_FILE
+
+    terms = {
+        (t if isinstance(t, str) else t["term"]).lower()
+        for t in json.loads(EXCLUDED_FILE.read_text())["title_terms"]
+    }
+    for kept in ("american", "european", "british", "asian", "african", "national",
+                 "germany", "china", "netherlands", "switzerland", "denmark"):
+        assert kept not in terms, kept
